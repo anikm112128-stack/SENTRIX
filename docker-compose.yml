@@ -4,36 +4,53 @@ services:
     environment:
       POSTGRES_DB: sentrix
       POSTGRES_USER: sentrix
-      POSTGRES_PASSWORD: sentrix_local
-    ports: ["5432:5432"]
-    volumes: [sentrix_data:/var/lib/postgresql/data]
+      # Local-only default. Set a different value outside your own machine.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sentrix_local}
+    ports:
+      - "5432:5432"
+    volumes:
+      - sentrix_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sentrix -d sentrix"]
       interval: 5s
       timeout: 3s
       retries: 10
+
   java-api:
     build: ./backend/java
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sentrix
       SPRING_DATASOURCE_USERNAME: sentrix
-      SPRING_DATASOURCE_PASSWORD: sentrix_local
-    ports: ["8080:8080"]
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-sentrix_local}
+      SENTRIX_ALLOWED_ORIGIN: http://localhost:5173
+    ports:
+      - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
+
   vision-api:
     build: ./backend/python
     environment:
       YOLO_MODEL: /app/models/yolo11n.pt
       MAX_UPLOAD_MB: 8
-    ports: ["8000:8000"]
-    volumes: ["./backend/python/models:/app/models:ro"]
+      MAX_IMAGE_PIXELS: 20000000
+      MAX_TRACKS: 5000
+      SENTRIX_CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/python/models:/app/models:ro
+
   frontend:
     build: ./frontend
-    ports: ["5173:5173"]
+    ports:
+      - "5173:5173"
     environment:
       VITE_API_BASE: http://localhost:8080
-    depends_on: [java-api, vision-api]
+    depends_on:
+      - java-api
+      - vision-api
+
 volumes:
   sentrix_data:
