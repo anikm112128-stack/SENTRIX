@@ -225,41 +225,19 @@ function localLocationMatch(question){
 }
 let assistantSpeakEnabled=true;
 let assistantRecognition=null;
-let assistantListening=false;
 let assistantVoices=[];
 function currentAssistantLanguage(){return $("#assistantLanguage")?.value||"en"}
 function voiceLocale(){return ({en:"en-IN",hi:"hi-IN",bn:"bn-IN"})[currentAssistantLanguage()]||"en-IN"}
-function refreshAssistantVoices(){
- if(!("speechSynthesis" in window))return;
- assistantVoices=window.speechSynthesis.getVoices()||[];
-}
 function speakAssistant(text){
- if(!assistantSpeakEnabled||!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return;
- const clean=String(text||"").trim();if(!clean)return;
+ if(!assistantSpeakEnabled||!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(clean);
- const locale=voiceLocale();utterance.lang=locale;utterance.rate=1;utterance.pitch=1;
- refreshAssistantVoices();
- const languagePrefix=locale.toLowerCase().split("-")[0];
- const voice=assistantVoices.find(item=>item.lang?.toLowerCase()===locale.toLowerCase())
-  ||assistantVoices.find(item=>item.lang?.toLowerCase().startsWith(languagePrefix));
- if(voice)utterance.voice=voice;
- utterance.onerror=event=>{
-  const state=$("#assistantVoiceState");
-  if(state)state.textContent="The reply could not be spoken by this device. You can still read it in the chat.";
- };
+ const utterance=new SpeechSynthesisUtterance(String(text||""));
+ utterance.lang=voiceLocale();utterance.rate=1;
  window.speechSynthesis.speak(utterance);
 }
 function setupAssistantVoice(){
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  const mic=$("#assistantMic"),state=$("#assistantVoiceState"),toggle=$("#assistantVoiceToggle");
- if("speechSynthesis" in window){
-  refreshAssistantVoices();
-  window.speechSynthesis.addEventListener?.("voiceschanged",refreshAssistantVoices);
- }else{
-  state.textContent="Spoken replies are not supported in this browser. Chat replies will still appear as text.";
-  toggle.disabled=true;
- }
  toggle.addEventListener("click",()=>{
   assistantSpeakEnabled=!assistantSpeakEnabled;
   toggle.classList.toggle("active",assistantSpeakEnabled);
@@ -267,63 +245,54 @@ function setupAssistantVoice(){
   if(!assistantSpeakEnabled&&"speechSynthesis" in window)window.speechSynthesis.cancel();
  });
  if(!Recognition){
-  mic.disabled=true;
-  mic.title="This browser does not provide speech recognition. Try Chrome or type your question.";
-  state.textContent="Voice input is unavailable in this browser. Try Chrome or use the text box.";
-  return;
- }
- assistantRecognition=new Recognition();
- assistantRecognition.lang=voiceLocale();
- assistantRecognition.interimResults=false;
- assistantRecognition.maxAlternatives=1;
- assistantRecognition.continuous=false;
- assistantRecognition.onstart=()=>{
-  assistantListening=true;mic.classList.add("recording");mic.setAttribute("aria-pressed","true");
-  state.textContent="Listening… speak clearly, then pause.";
- };
- assistantRecognition.onresult=event=>{
-  const results=event.results;
-  let transcript="";
-  for(let i=event.resultIndex||0;i<results.length;i++){
-   if(results[i].isFinal)transcript+=results[i][0]?.transcript||"";
-  }
-  transcript=transcript.trim();
-  if(transcript){
-   $("#assistantInput").value=transcript;
-   state.textContent="Heard: "+transcript;
-   askMallAssistant(transcript);
-  }else state.textContent="I didn't catch that. Tap the microphone and try again.";
- };
- assistantRecognition.onerror=event=>{
-  const messages={
-   "not-allowed":"Microphone permission was blocked. Allow microphone access for this site in browser settings.",
-   "service-not-allowed":"This browser or device blocked its speech service. Try Chrome or type your question.",
-   "no-speech":"No speech was detected. Try again in a quieter place.",
-   "audio-capture":"No microphone was found. Check your device microphone.",
-   "network":"The browser speech service could not connect. Check your internet connection.",
-   "aborted":"Voice input stopped."
+  mic.title="Speech recognition is not available in this browser. Try Chrome.";
+  state.textContent="This browser does not expose speech recognition. Try Chrome or use your keyboard's voice typing.";
+ }else{
+  assistantRecognition=new Recognition();
+  assistantRecognition.lang=voiceLocale();
+  assistantRecognition.interimResults=false;
+  assistantRecognition.maxAlternatives=1;
+  assistantRecognition.onstart=()=>{
+   mic.classList.add("recording");
+   state.textContent="Listening… speak your question now.";
   };
-  state.textContent=messages[event.error]||("Voice input error: "+event.error+". You can still type your question.");
- };
- assistantRecognition.onend=()=>{
-  assistantListening=false;mic.classList.remove("recording");mic.setAttribute("aria-pressed","false");
-  if(state.textContent.startsWith("Listening"))state.textContent="Voice input stopped. Tap the microphone to try again.";
- };
+  assistantRecognition.onresult=event=>{
+   const transcript=event.results?.[0]?.[0]?.transcript||"";
+   $("#assistantInput").value=transcript;
+   state.textContent=transcript?"Heard: "+transcript:"No speech was detected.";
+   if(transcript)askMallAssistant(transcript);
+  };
+  assistantRecognition.onerror=event=>{
+   const errors={
+    "not-allowed":"Microphone permission is blocked. Allow microphone access for this site.",
+    "service-not-allowed":"The browser speech service is blocked. Try Chrome.",
+    "no-speech":"No speech was detected. Tap the microphone and try again.",
+    "audio-capture":"No microphone is available. Check your device settings.",
+    "network":"The speech service could not connect. Check your internet connection.",
+    "aborted":"Voice input was stopped."
+   };
+   state.textContent=errors[event.error]||("Voice input error: "+event.error);
+  };
+  assistantRecognition.onend=()=>mic.classList.remove("recording");
+ }
  $("#assistantLanguage").addEventListener("change",()=>{
   if(assistantRecognition)assistantRecognition.lang=voiceLocale();
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   state.textContent="Voice language set to "+$("#assistantLanguage").selectedOptions[0].textContent+".";
  });
+ // Keep the original direct-start interaction: it worked before the recent
+ // refactor, and avoids extra permission checks that can interrupt Android browsers.
  mic.addEventListener("click",()=>{
-  if(!assistantRecognition)return;
-  if(assistantListening){assistantRecognition.stop();return}
-  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  if(!assistantRecognition){
+   state.textContent="Speech recognition is unavailable here. Open SENTRIX in Chrome and allow microphone access.";
+   return;
+  }
   assistantRecognition.lang=voiceLocale();
   try{assistantRecognition.start()}
   catch(error){
    state.textContent=error.name==="InvalidStateError"
-    ?"Voice input is already starting. Wait a moment and try again."
-    :"Could not start the microphone. Check site permissions and try again.";
+    ?"Voice input is already active. Wait for it to stop, then tap again."
+    :"Could not start voice input ("+error.name+"). Check microphone permission and try again.";
   }
  });
 }
