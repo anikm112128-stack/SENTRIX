@@ -167,6 +167,58 @@ function selectZone(name){
 $$("[data-zone]").forEach(button=>button.addEventListener("click",()=>selectZone(button.dataset.zone)));
 $("#storeSearch").addEventListener("input",e=>renderStores(e.target.value));
 
+
+/* Mall guide: the model is instructed to answer only from this sample directory. */
+const assistantLocations = [
+ {name:"Food Court",keywords:["food court","restaurant","dining","eat","food"],stores:["Spice Route","Green Bowl"],landmark:"Near the east side of the Level 1 map, opposite Fashion Avenue."},
+ {name:"Fashion Avenue",keywords:["fashion","clothes","clothing","apparel","dress"],stores:["Style District","Urban Threads"],landmark:"On the west side of Level 1, across the main corridor from the Food Court."},
+ {name:"Tech Hub",keywords:["tech","electronics","phone","laptop","gadget"],stores:["Tech Point","Gadget Gallery"],landmark:"On the south-west side of Level 1, below Fashion Avenue on the sample map."},
+ {name:"Central Atrium",keywords:["atrium","central","daily needs","grocery","groceries"],stores:["Daily Needs"],landmark:"In the central-eastern part of Level 1, beside the main corridor."},
+ {name:"Main Entrance",keywords:["entrance","entry","customer desk","help desk","information desk"],stores:["Customer Desk"],landmark:"At the centre of the south entrance side of Level 1."}
+];
+function addAssistantMessage(text,kind="bot"){
+ const host=$("#assistantMessages"),node=document.createElement("div");
+ node.className="assistant-message "+kind;
+ const safe=escapeHtml(text).replace(/\n/g,"<br>");
+ node.innerHTML=(kind==="bot"?'<span class="message-avatar">S</span>':'')+'<div><small>'+(kind==="bot"?"SENTRIX ASSISTANT":"YOU")+'</small><p>'+safe+'</p></div>';
+ host.appendChild(node);host.scrollTop=host.scrollHeight;
+}
+function highlightAssistantLocation(name){
+ const location=assistantLocations.find(item=>item.name===name);
+ $(".mini-map-zone").forEach(button=>button.classList.toggle("selected",!!location&&button.dataset.miniZone===name));
+ if(!location){$("#assistantMapHint").textContent="No matching section found on the sample map.";$("#assistantLocationResult").innerHTML='<span class="mini-kicker">SELECTED LOCATION</span><b>No exact match</b><p>Try a store name, category or facility shown in the sample directory.</p>';return}
+ $("#assistantMapHint").textContent=location.name+" highlighted on the sample map.";
+ $("#assistantLocationResult").innerHTML='<span class="mini-kicker">SELECTED LOCATION · LEVEL 1</span><b>'+escapeHtml(location.name)+'</b><p>'+escapeHtml(location.landmark)+'</p><small>Stores: '+escapeHtml(location.stores.join(", "))+'</small>';
+}
+function localLocationMatch(question){
+ const q=question.toLowerCase();
+ return assistantLocations.find(item=>item.keywords.some(word=>q.includes(word))||item.stores.some(store=>q.includes(store.toLowerCase())));
+}
+async function askMallAssistant(question){
+ const q=String(question||"").trim();if(!q)return;
+ addAssistantMessage(q,"user");$("#assistantInput").value="";
+ const send=$("#assistantSend");send.disabled=true;send.textContent="Thinking…";
+ const match=localLocationMatch(q);if(match)highlightAssistantLocation(match.name);
+ const pending=document.createElement("div");pending.className="assistant-message bot assistant-pending";pending.innerHTML='<span class="message-avatar">S</span><div><small>SENTRIX ASSISTANT</small><p>Checking the sample mall directory…</p></div>';$("#assistantMessages").appendChild(pending);
+ try{
+  const response=await fetch("/api/mall-assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"The mall assistant is unavailable right now.");
+  pending.remove();addAssistantMessage(data.answer||"I couldn't find that in the sample mall directory.");
+  const located=assistantLocations.find(item=>data.location===item.name)||match;
+  if(located)highlightAssistantLocation(located.name);
+  else if(data.location)highlightAssistantLocation(data.location);
+ }catch(error){
+  pending.remove();
+  if(error.message.includes("not configured")){
+   addAssistantMessage("The AI guide needs an Adaption API key. Add ADAPTION_API_KEY in Vercel's Environment Variables, then redeploy. The sample map and directory remain available while you configure it.");
+  }else addAssistantMessage(error.message+" Please try again.");
+ }finally{send.disabled=false;send.innerHTML='Ask <span>→</span>'}
+}
+$("#assistantForm").addEventListener("submit",event=>{event.preventDefault();askMallAssistant($("#assistantInput").value)});
+$("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
+$("[data-mini-zone]").forEach(button=>button.addEventListener("click",()=>{const loc=assistantLocations.find(item=>item.name===button.dataset.miniZone);if(loc){highlightAssistantLocation(loc.name);addAssistantMessage(loc.name+" is on Level 1. "+loc.landmark+" Stores here: "+loc.stores.join(", "));}}));
+
 function renderFootfall(){
  const values=[22,30,38,52,67,83,76,91,72,57,43,31];
  $("#footfallChart").innerHTML=values.map((v,i)=>`<div class="bar-column"><div class="bar-value">${v}</div><div class="bar-track"><i style="height:${v}%"></i></div><small>${["9a","10a","11a","12p","1p","2p","3p","4p","5p","6p","7p","8p"][i]}</small></div>`).join("");
