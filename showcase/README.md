@@ -102,3 +102,12 @@ The showcase also includes dedicated scan-test artwork:
 | [Shampoo barcode close-up](./assets/barcode-shampoo.svg) | Barcode-only scan test | `8901234567807` |
 
 The product-in-hand files are illustrative SVG mockups, not photographs of retail products. The barcode graphics encode the sample EAN-13 values above. Use the matching **Try this barcode** button for a reliable basket demo; camera scanning depends on browser support, lighting and focus.
+
+
+### Hindi and Bengali voice and chat updates
+
+- The selected language is applied to browser speech recognition before the microphone starts: Hindi uses `hi-IN` and Bengali uses `bn-IN`.
+- Spoken replies select an installed Hindi or Bengali device voice when available, instead of relying only on the browser's default voice.
+- The Adaption system prompt and user request both explicitly require the selected language and its native writing system. Hindi answers use Devanagari and Bengali answers use Bengali script.
+- Directory fallback responses are also translated for Hindi and Bengali, so map answers do not silently switch back to English when the model returns an empty response.
+- Browser speech recognition and speech synthesis depend on the browser and installed language packs. If the browser does not provide Hindi or Bengali recognition, use typed chat or enable the relevant language in the device's speech settings.
