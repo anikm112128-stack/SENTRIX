@@ -21,7 +21,7 @@ Open `http://localhost:5500`.
 - Output directory: leave empty
 - Install command: leave empty
 
-The site is static HTML, CSS and JavaScript.
+The interface is HTML, CSS and JavaScript, with one Vercel serverless function at `api/mall-assistant.js` for secure Adaption requests. The AI feature needs a configured server-side API key.
 
 ## Working prototype features
 
@@ -39,6 +39,14 @@ The site is static HTML, CSS and JavaScript.
 - Clickable illustrative floor map with zone and store information.
 - Sample crowd-level labels for zones.
 
+
+### AI mall guide
+- Shopper-facing chat assistant for questions such as “Where is the food court?” or “Where can I buy electronics?”
+- Uses a clearly labelled illustrative Level 1 mall map and the sample store/zone directory already in the prototype.
+- Highlights the matched section on a map preview and returns nearby sample stores and simple directions.
+- Calls Adaption through a same-origin Vercel serverless function. The API key stays on the server and is never sent to browser JavaScript.
+- Configure `ADAPTION_API_KEY` in Vercel Environment Variables. Optionally set `ADAPTION_MODEL` to a model ID available to your Adaption account (the default is `glm-5.2`). Redeploy after adding or changing variables.
+
 ### Mall management
 - Sample footfall overview, zone activity, event log and simulated entry/exit events.
 - Search and filter the activity log.
@@ -50,7 +58,7 @@ The site is static HTML, CSS and JavaScript.
 - Open Food Facts does not provide reliable local retail prices. The app uses clearly labelled estimates and allows the shopper to edit them. Demo products have sample prices.
 - Browser camera barcode scanning requires a secure context (HTTPS or localhost), camera permission and a browser with Barcode Detection API support. Manual barcode entry remains available.
 - Barcode lookup is for packaged products with readable barcodes. It is not general image recognition of arbitrary products.
-- The mall directory, floor plan, crowd levels and visitor activity are sample data. Simulated events are saved only in this browser.
+- The mall directory, floor plan, crowd levels and visitor activity are sample data. The AI guide is grounded in this sample directory and does not know the layout of any real mall. Simulated events are saved only in this browser.
 - The prototype does not connect to live mall cameras, production occupancy feeds, store inventory, checkout systems, payment gateways or the Java/Python APIs.
 - No facial recognition, identity matching or cross-camera person re-identification is included.
 
