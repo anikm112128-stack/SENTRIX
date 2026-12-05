@@ -75,6 +75,7 @@ function showView(name){
  if(name==="overview")renderOperations();
  if(name==="zones")renderZones();
  if(name==="events")renderEvents();
+ setupScrollReveal(document.getElementById("view-"+name));
  window.scrollTo({top:0,behavior:"smooth"});
 }
 $$("[data-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
@@ -400,26 +401,34 @@ $("#exportEvents").addEventListener("click",()=>downloadCsv("sentrix-mall-activi
 
 renderCatalog();renderBasket();renderStores();renderOperations();selectZone("Central Atrium");
 
-/* Progressive enhancement for gentle scroll reveals. */
-function setupScrollReveal(){
- const targets=$$(".view-heading,.surface,.notice-bar,.ops-metrics,.ops-grid,.zone-cards,.app-footer");
- targets.forEach((element,index)=>{
-  if(element.classList.contains("scroll-reveal"))return;
-  element.classList.add("scroll-reveal");
-  element.style.transitionDelay=(Math.min(index%4,3)*65)+"ms";
- });
- if(!("IntersectionObserver" in window)){
-  targets.forEach(element=>element.classList.add("is-visible"));
+/* Reveal content only in the active view. Hidden dashboard tabs are observed
+   when opened, so they never remain transparent after navigation. */
+let sentrixRevealObserver=null;
+function setupScrollReveal(root=document){
+ const activeRoot=root===document?document.querySelector(".view.active"):root;
+ if(!activeRoot)return;
+ const targets=[...activeRoot.querySelectorAll(".view-heading,.surface,.notice-bar,.ops-metrics,.ops-grid,.zone-cards")];
+ if(root===document)targets.push(document.querySelector(".app-footer"));
+ const visibleTargets=targets.filter(Boolean);
+ if(!("IntersectionObserver" in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  visibleTargets.forEach(element=>element.classList.add("is-visible"));
   return;
  }
- const observer=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-   if(entry.isIntersecting){
-    entry.target.classList.add("is-visible");
-    observer.unobserve(entry.target);
-   }
-  });
- },{threshold:.08,rootMargin:"0px 0px -35px 0px"});
- targets.forEach(element=>observer.observe(element));
+ if(!sentrixRevealObserver){
+  sentrixRevealObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting){
+     entry.target.classList.add("is-visible");
+     sentrixRevealObserver.unobserve(entry.target);
+    }
+   });
+  },{threshold:.06,rootMargin:"0px 0px -28px 0px"});
+ }
+ visibleTargets.forEach((element,index)=>{
+  if(element.classList.contains("is-visible"))return;
+  element.classList.add("scroll-reveal");
+  element.style.transitionDelay=(Math.min(index%4,3)*70)+"ms";
+  sentrixRevealObserver.observe(element);
+ });
 }
 setupScrollReveal();
