@@ -8,8 +8,8 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&
 const STORE_KEY = "sentrix-basket-v2";
 const EVENT_KEY = "sentrix-events-v1";
 const sampleProducts = [
- {id:"demo-cereal",name:"Golden Corn Flakes",brand:"SENTRIX Sample",barcode:"8901234567890",price:125,category:"Breakfast cereal",description:"Sample corn flakes cereal for testing barcode lookup. Illustrative product information only.",image:"./assets/demo-cereal-barcode.jpg",quantity:"500 g"},
- {id:"demo-shampoo",name:"Daily Care Shampoo",brand:"SENTRIX Sample",barcode:"8901234567807",price:189,category:"Personal care",description:"Sample shampoo bottle for testing barcode lookup. Illustrative product information only.",image:"./assets/demo-shampoo-barcode.jpg",quantity:"400 ml"},
+ {id:"demo-cereal",name:"Golden Corn Flakes",brand:"SENTRIX Sample",barcode:"8901234567890",price:125,category:"Breakfast cereal",description:"Sample corn flakes cereal for testing barcode lookup. Illustrative product information only.",image:"./assets/demo-cereal-barcode.svg",quantity:"500 g"},
+ {id:"demo-shampoo",name:"Daily Care Shampoo",brand:"SENTRIX Sample",barcode:"8901234567807",price:189,category:"Personal care",description:"Sample shampoo bottle for testing barcode lookup. Illustrative product information only.",image:"./assets/demo-shampoo-barcode.svg",quantity:"400 ml"},
  {id:"demo-001",name:"Classic salted potato chips",brand:"Demo Foods",barcode:"8900000000011",price:30,category:"Snacks",description:"Crispy salted potato chips. Sample catalogue item.",image:"",quantity:"52 g"},
  {id:"demo-002",name:"Whole wheat bread",brand:"Daily Bake",barcode:"8900000000028",price:45,category:"Bakery",description:"Sliced whole wheat bread. Sample catalogue item.",image:"",quantity:"400 g"},
  {id:"demo-003",name:"Orange juice",brand:"Fresh Press",barcode:"8900000000035",price:110,category:"Beverages",description:"Orange juice drink. Sample catalogue item.",image:"",quantity:"1 L"},
