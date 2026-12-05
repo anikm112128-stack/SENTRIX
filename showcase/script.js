@@ -191,6 +191,14 @@ const assistantLocations=[
 {name:"Level 3 Car Parking",category:"Parking",keywords:["parking","car park","car parking"],landmark:"Across the upper section of the map, above the stores.",x:68,y:18},
 {name:"Lift and escalator areas",category:"Facilities",keywords:["lift","elevator","escalator"],landmark:"Circular lift or escalator areas are shown near the left-centre and right-centre of the map.",x:72,y:52}
 ];
+assistantLocations.push({"name":"Sunday Days Co","category":"Eyewear and watches","keywords":["sunday days","watches"],"landmark":"Upper shop row, between the Lifestyle Store and Samsung.","x":25,"y":36});
+assistantLocations.push({"name":"Jamerson","category":"Travel and leisure","keywords":["jamerson","travel"],"landmark":"Upper shop row, just right of the restroom area.","x":55,"y":36});
+assistantLocations.push({"name":"W","category":"Women's fashion","keywords":["w store","women's fashion"],"landmark":"Lower-left shop row.","x":31,"y":75});
+assistantLocations.push({"name":"Biba","category":"Women's ethnic wear","keywords":["biba","ethnic wear"],"landmark":"Lower shop row, just left of Da Milano.","x":39,"y":75});
+assistantLocations.push({"name":"Da Milano","category":"Handbags and accessories","keywords":["da milano","handbags"],"landmark":"Lower shop row, left of Little Shop.","x":45,"y":75});
+assistantLocations.push({"name":"Tommy Hilfiger Kids","category":"Kids fashion","keywords":["tommy hilfiger kids"],"landmark":"Lower middle shop row, just right of Little Shop.","x":55,"y":75});
+assistantLocations.push({"name":"US Polo Kids","category":"Kids fashion","keywords":["us polo kids","uspolo"],"landmark":"Lower middle shop row, right of Little Tags Luxury.","x":64,"y":75});
+assistantLocations.push({"name":"Adidas Kids","category":"Kids fashion and sportswear","keywords":["adidas kids"],"landmark":"Lower middle shop row, right of US Polo Kids.","x":70,"y":75});
 function addAssistantMessage(text,kind="bot"){
  const host=$("#assistantMessages"),node=document.createElement("div");
  node.className="assistant-message "+kind;
