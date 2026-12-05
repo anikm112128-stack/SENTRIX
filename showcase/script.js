@@ -55,6 +55,9 @@ document.addEventListener("click",event=>{
  if(status)status.textContent="Sample catalogue match found.";
  addProduct(product);
 });
+
+// Bind microphone controls before optional page widgets initialise.
+setupAssistantVoice();
 function loadJson(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
 function saveBasket(){try{localStorage.setItem(STORE_KEY,JSON.stringify(basket))}catch(error){console.warn("Basket could not be saved in local storage",error)}renderBasket()}
 function saveEvents(){localStorage.setItem(EVENT_KEY,JSON.stringify(activity))}
@@ -362,7 +365,7 @@ async function askMallAssistant(question){
 }
 $("#assistantForm").addEventListener("submit",event=>{event.preventDefault();askMallAssistant($("#assistantInput").value)});
 $("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
-drawMapMarkers("questMapMarkers");drawMapMarkers("assistantMapMarkers");setupAssistantVoice();
+drawMapMarkers("questMapMarkers");drawMapMarkers("assistantMapMarkers");
 $("#storeSearch").addEventListener("input",event=>renderStores(event.target.value));
 function renderStores(query=""){
  const matches=assistantLocations.filter(item=>(item.name+" "+item.category).toLowerCase().includes(query.toLowerCase()));
