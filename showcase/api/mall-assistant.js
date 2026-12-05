@@ -92,9 +92,9 @@ module.exports=async function handler(req,res){
     source="empty-response-fallback";
   } else if(!answer && matched){
     const placeText=language==="hi"
-      ?"तीसरी मंज़िल पर "+matched.name+" है। "+matched.location+" यह दिए गए नमूना नक्शे के आधार पर अनुमानित स्थान है।"
+      ?"तीसरी मंज़िल पर "+matched.name+" है। दिए गए नमूना नक्शे में यह दुकान इसी मंज़िल पर दिखाई गई है।"
       :language==="bn"
-      ?" "+matched.name+" তৃতীয় তলায় অবস্থিত। "+matched.location+" এটি দেওয়া নমুনা মানচিত্রের ভিত্তিতে আনুমানিক অবস্থান।"
+      ?matched.name+" তৃতীয় তলায় অবস্থিত। দেওয়া নমুনা মানচিত্রে দোকানটি এই তলায় দেখানো হয়েছে।"
       :matched.name+" is on the third floor. "+matched.location+" This is an approximate position based on the supplied sample map.";
     answer=placeText;
     source="sample-directory-fallback";
