@@ -1,5 +1,33 @@
 # SENTRIX AI
 
+<div align="center">
+  <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=85" alt="Modern retail store interior" width="100%" />
+  <h1>SENTRIX</h1>
+  <p><strong>Smarter shopping. Better-managed malls.</strong></p>
+  <p>One platform for a smoother shopper experience and clearer retail operations.</p>
+</div>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/status-prototype-orange" alt="Prototype status" />
+  <img src="https://img.shields.io/badge/privacy-conscious-blue" alt="Privacy conscious" />
+  <img src="https://img.shields.io/badge/platform-web%20app-black" alt="Web app" />
+</p>
+
+## See SENTRIX in action
+
+<table>
+  <tr>
+    <td width="50%"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80" alt="Products arranged in a grocery store" width="100%" /><br/><strong>Shopper tools</strong><br/>Scan products, review item details and build a basket with an estimated total.</td>
+    <td width="50%"><img src="https://images.unsplash.com/photo-1519567241046-7f570eee3e0e?auto=format&fit=crop&w=900&q=80" alt="Shopping mall interior" width="100%" /><br/><strong>Mall experience</strong><br/>Explore a sample mall directory and floor map to find stores and zones.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80" alt="Analytics dashboard on a screen" width="100%" /><br/><strong>Operations dashboard</strong><br/>Review demo footfall, zone activity and event history.</td>
+    <td width="50%"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80" alt="Customer making a retail payment" width="100%" /><br/><strong>Shopping overview</strong><br/>Keep track of item prices and estimated basket cost before checkout.</td>
+  </tr>
+</table>
+
+---
+
 **Privacy-conscious retail entrance analytics prototype.**
 
 SENTRIX is a prototype for recording anonymous entrance events and exploring visible-item observations. It uses a React dashboard, a Java event API, and a separate Python vision API.
