@@ -52,7 +52,7 @@ module.exports=async function handler(req,res){
  try{
   const upstream=await fetch("https://api.prod.adaptionlabs.ai/api/v1/chat/completions",{
    method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
-   body:JSON.stringify({model,messages:[{role:"system",content:systemPrompt},{role:"user",content:question}],max_tokens:180,temperature:0.2}),
+   body:JSON.stringify({model,messages:[{role:"system",content:systemPrompt},{role:"user",content:question}],max_tokens:300,temperature:0.2}),
    signal:AbortSignal.timeout(18000)
   });
   const payload=await upstream.json().catch(()=>({}));
@@ -62,9 +62,28 @@ module.exports=async function handler(req,res){
    if(upstream.status===404)return res.status(502).json({error:"The selected Adaption model was not found. Check ADAPTION_MODEL against the models enabled for your account."});
    return res.status(502).json({error:"Adaption returned HTTP "+upstream.status+". Check the Vercel function logs."});
   }
-  const answer=payload?.choices?.[0]?.message?.content;
-  if(typeof answer!=="string"||!answer.trim()){console.error("Adaption returned no message",JSON.stringify(payload).slice(0,1000));return res.status(502).json({error:"Adaption returned an empty answer. Check the model and Vercel function logs."});}
-  return res.status(200).json({answer:answer.trim(),location:matched?.name||null,model});
+  // Adaption's Chat Completions response can include content, refusal, or
+  // reasoning fields. Read text parts safely instead of assuming one shape.
+  const message=payload?.choices?.[0]?.message||{};
+  const content=message.content;
+  let answer="";
+  if(typeof content==="string") answer=content.trim();
+  else if(Array.isArray(content)) answer=content.map(part=>typeof part==="string"?part:(part?.text||"")).filter(Boolean).join("\\n").trim();
+  if(!answer) answer=typeof message.refusal==="string"?message.refusal.trim():"";
+
+  // A directory-grounded fallback keeps basic wayfinding useful if a model
+  // returns no displayable text. Never invent a location absent from the map.
+  let source="adaption";
+  if(!answer && matched){
+    answer=matched.name+" is on the third floor. "+matched.location+" This is an approximate position based on the supplied sample map.";
+    source="sample-directory-fallback";
+    console.warn("Adaption returned no displayable text; used sample directory fallback.",{model,finishReason:payload?.choices?.[0]?.finish_reason,hasReasoning:!!message.reasoning_content});
+  } else if(!answer) {
+    answer="I couldn't identify that place on the supplied third-floor map. Try asking for Hamleys, OnePlus, Samsung, the restrooms, lifts or escalators, or Level 3 car parking.";
+    source="sample-directory-fallback";
+    console.warn("Adaption returned no displayable text and no directory match.",{model,finishReason:payload?.choices?.[0]?.finish_reason,hasReasoning:!!message.reasoning_content});
+  }
+  return res.status(200).json({answer,location:matched?.name||null,model,source});
  }catch(error){
   console.error("Mall assistant request failed",error?.name,error?.message);
   return res.status(502).json({error:error?.name==="TimeoutError"?"Adaption took too long to respond. Please try again.":"Could not connect to Adaption. Check the Vercel function logs."});
