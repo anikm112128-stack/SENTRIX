@@ -65,11 +65,17 @@ The interface is HTML, CSS and JavaScript, with one Vercel serverless function a
 For a real mall pilot, connect the shopper directory to the mall's verified store data, obtain retailer pricing/inventory feeds, and connect the operations views to authorised camera analytics and the SENTRIX event API. Add authentication, access controls, retention rules, consent/signage and operational monitoring before production use.
 
 
+## Sample barcode images
+
+<table>
+<tr><td width="50%"><img src="./assets/demo-cereal-barcode.svg" alt="Sample cereal box held in a hand with a visible barcode" width="100%"><strong>Golden Corn Flakes</strong><br>Sample barcode: 8901234567890</td><td width="50%"><img src="./assets/demo-shampoo-barcode.svg" alt="Sample shampoo bottle held in a hand with a visible barcode" width="100%"><strong>Daily Care Shampoo</strong><br>Sample barcode: 8901234567807</td></tr>
+</table>
+
 ## Barcode demo images and sample products
 
 The showcase includes two hand-held product examples in `showcase/assets/`:
-- `demo-cereal-barcode.jpg` — sample cereal box, barcode `8901234567890`.
-- `demo-shampoo-barcode.jpg` — sample shampoo bottle, barcode `8901234567807`.
+- `demo-cereal-barcode.svg` — sample cereal box, barcode `8901234567890`.
+- `demo-shampoo-barcode.svg` — sample shampoo bottle, barcode `8901234567807`.
 
 Use the **Try this barcode** buttons on Smart shopping to add either demo item to the basket. The manual barcode field and camera/image scanner are also available. The demo barcodes are prototype-only identifiers and are not real retail catalogue records.
 
