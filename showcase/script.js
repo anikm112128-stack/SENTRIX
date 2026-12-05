@@ -289,17 +289,15 @@ function setupAssistantVoice(){
 
  assistantRecognition=new Recognition();
  assistantRecognition.interimResults=false;
- assistantRecognition.continuous=false;
- assistantRecognition.maxAlternatives=3;
+ assistantRecognition.maxAlternatives=1;
  assistantRecognition.onstart=()=>{
   mic.classList.add("recording");
   state.textContent="Listening… speak your question now.";
  };
  assistantRecognition.onresult=event=>{
-  const alternatives=event.results?.[0]||[];
-  const transcript=alternatives[0]?.transcript?.trim()||"";
+  const transcript=event.results?.[0]?.[0]?.transcript||"";
   $("#assistantInput").value=transcript;
-  state.textContent=transcript?"Heard ("+({en:"English",hi:"Hindi",bn:"Bengali"}[currentAssistantLanguage()])+"): "+transcript:"No speech was detected.";
+  state.textContent=transcript?"Heard: "+transcript:"No speech was detected.";
   if(transcript)askMallAssistant(transcript);
  };
  assistantRecognition.onerror=event=>{
@@ -319,8 +317,7 @@ function setupAssistantVoice(){
  // applied on the next tap, matching the simple original start flow.
  $("#assistantLanguage").addEventListener("change",()=>{
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
-  if(assistantRecognition)assistantRecognition.lang=voiceLocale();
-  state.textContent="Voice language set to "+$("#assistantLanguage").selectedOptions[0].textContent+". Speak in that language.";
+  state.textContent="Voice language set to "+$("#assistantLanguage").selectedOptions[0].textContent+".";
  });
  mic.addEventListener("click",()=>{
   // Keep start() inside the original tap event for mobile browser compatibility.
@@ -329,7 +326,7 @@ function setupAssistantVoice(){
    return;
   }
   assistantRecognition.lang=voiceLocale();
-  state.textContent="Starting "+$("#assistantLanguage").selectedOptions[0].textContent+" voice recognition…";
+  state.textContent="Starting microphone…";
   try{
    assistantRecognition.start();
   }catch(error){
