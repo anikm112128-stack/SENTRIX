@@ -26,22 +26,3 @@
 .assistant-location-result{display:grid;gap:7px;padding:13px;background:#0b1522;border:1px solid #27394d;border-radius:5px}.assistant-location-result b{font-size:13px}.assistant-location-result p{font-size:9px;line-height:1.6;color:#a5b5c4;margin:0}.assistant-location-result small{font-size:8px;color:#8294a7}
 @media(max-width:1100px){.assistant-layout{grid-template-columns:1fr}}
 @media(max-width:700px){.assistant-mini-map{height:300px}.assistant-messages{height:300px}.assistant-input-row{padding:12px}.assistant-intro{padding:15px}}
-
-/* Quest third-floor map and voice-enabled mall guide */
-.quest-map-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.65fr);gap:16px;align-items:start}
-.quest-map-card{padding:18px}.quest-map-frame,.assistant-quest-map{position:relative;width:100%;overflow:hidden;background:#f5f3ed;border:1px solid #d8d4ca;border-radius:5px}
-.quest-floor-image{display:block;width:100%;height:auto}
-.quest-map-markers{position:absolute;inset:0;pointer-events:none}
-.quest-marker{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border:1px solid #fff;border-radius:50%;background:#172b40;color:#fff;font-size:9px;font-weight:700;box-shadow:0 1px 8px #0008;cursor:pointer}
-.quest-marker.selected{background:#00a88f;outline:3px solid #00a88f55;z-index:4;transform:translate(-50%,-50%) scale(1.25)}
-.assistant-quest-map{margin:15px 0 12px}.assistant-quest-map .quest-marker{width:19px;height:19px;font-size:8px}
-.quest-map-card .map-disclaimer{margin-top:10px}
-.assistant-voice-bar{display:flex;align-items:center;gap:12px;padding:0 18px 12px;color:#7f91a4;font-size:8px}
-.voice-toggle{border:1px solid #34495c;border-radius:20px;background:#102033;color:#aebdca;padding:7px 10px;font-size:8px}
-.voice-toggle.active{border-color:#397e72;color:#9ce6d3}
-.assistant-mic{min-width:42px;padding:10px}.assistant-mic.recording{background:#7c2d3a;border-color:#db7180;color:#fff;animation:voicePulse 1s infinite}
-@keyframes voicePulse{50%{box-shadow:0 0 0 5px #db718044}}
-.assistant-mic:disabled{opacity:.45;cursor:not-allowed}
-.quest-map-layout .directory-card{padding:18px}
-@media(max-width:1000px){.quest-map-layout{grid-template-columns:1fr}}
-@media(max-width:700px){.assistant-voice-bar{align-items:flex-start;flex-direction:column;gap:7px}.quest-marker{width:18px;height:18px;font-size:8px}}

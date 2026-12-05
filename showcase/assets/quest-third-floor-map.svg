@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" role="img" aria-labelledby="title desc">
+<title id="title">Quest third floor sample mall map</title><desc id="desc">A simplified, readable vector redraw of the supplied Quest third floor mall map, including shops, restrooms and level three car parking.</desc>
+<rect width="1400" height="820" fill="#fff"/><text x="62" y="78" font-family="Georgia,serif" font-size="52" fill="#111">QUEST</text><g fill="none" stroke="#c1a84b" stroke-width="8"><circle cx="145" cy="38" r="17"/><circle cx="145" cy="38" r="31"/></g><text x="1090" y="78" font-family="Arial,sans-serif" font-weight="700" font-size="43" fill="#111">THIRD FLOOR</text>
+<path d="M55 180 H360 V280 H720 Q745 230 790 210 L1330 90 Q1370 85 1370 130 V265 L1330 300 Q1360 365 1320 390 L1320 720 H1120 Q1030 720 950 690 L900 650 H350 L300 720 H55 Z" fill="#fff" stroke="#171717" stroke-width="4"/>
+<path d="M700 245 Q760 175 820 245 L850 275 L790 330 L730 300Z" fill="#fff" stroke="#222" stroke-width="3"/>
+<text x="900" y="260" font-family="Arial" font-size="22" font-weight="700" fill="#333">LEVEL 3 CAR PARKING</text>
+<g fill="none" stroke="#222" stroke-width="4"><path d="M760 285h40v25h-40z M760 320h40v25h-40z M760 355h40v25h-40z"/><path d="M1270 300c55 30 55 95 0 125M1300 300c-35 35-35 80 0 115"/></g>
+<rect x="55" y="180" width="245" height="540" rx="2" fill="#f8e58a" stroke="#222" stroke-width="3"/><text x="175" y="460" text-anchor="middle" font-family="Arial" font-size="35" font-weight="700" fill="#111" transform="rotate(-90 175 460)">LIFESTYLE STORE</text>
+<g stroke="#222" stroke-width="2">
+<rect x="300" y="180" width="95" height="55" fill="#eff34d"/><text x="347" y="213" font-size="17" text-anchor="middle" fill="#111">LOOKS SALOON</text>
+<rect x="300" y="235" width="70" height="165" fill="#4d5b62"/><text x="335" y="325" font-size="19" fill="#fff" text-anchor="middle" transform="rotate(-90 335 325)">ONE PLUS</text>
+<rect x="370" y="400" width="45" height="95" fill="#8be77c"/><text x="392" y="450" font-size="14" fill="#111" text-anchor="middle" transform="rotate(-90 392 450)">SUN DAYS CO</text>
+<rect x="415" y="400" width="55" height="95" fill="#4c5962"/><text x="442" y="450" font-size="18" fill="#fff" text-anchor="middle" transform="rotate(-90 442 450)">SAMSUNG</text>
+<rect x="470" y="400" width="85" height="95" fill="#8be77c"/><text x="512" y="440" font-size="15" fill="#111" text-anchor="middle">GKB</text><text x="512" y="462" font-size="15" fill="#111" text-anchor="middle">OPTICALS</text>
+<rect x="555" y="400" width="100" height="95" fill="#8be77c"/><text x="605" y="440" font-size="15" fill="#111" text-anchor="middle">HIMALAYA</text><text x="605" y="462" font-size="15" fill="#111" text-anchor="middle">OPTICALS</text>
+<rect x="655" y="400" width="55" height="95" fill="#ffca54"/><text x="682" y="452" font-size="13" fill="#111" text-anchor="middle">JAM…</text>
+<rect x="710" y="400" width="70" height="95" fill="#ffca54"/><text x="745" y="452" font-size="15" fill="#111" text-anchor="middle">Y…</text>
+<rect x="780" y="400" width="85" height="95" fill="#f8df8b"/><text x="822" y="452" font-size="15" fill="#111" text-anchor="middle">ART…</text>
+<rect x="865" y="400" width="95" height="95" fill="#56636b"/><text x="912" y="452" font-size="16" fill="#fff" text-anchor="middle">RESERVED</text>
+<rect x="960" y="400" width="55" height="95" fill="#eee"/><text x="987" y="452" font-size="12" fill="#111" text-anchor="middle">M.L.C.P.</text>
+<rect x="1015" y="400" width="105" height="95" fill="#fff"/><text x="1067" y="450" font-size="15" fill="#b44" text-anchor="middle">SQUARE</text>
+<rect x="1120" y="400" width="110" height="95" fill="#f8e58a"/><text x="1175" y="450" font-size="18" fill="#111" text-anchor="middle">ADDRESS</text><text x="1175" y="473" font-size="18" fill="#111" text-anchor="middle">HOME</text>
+<rect x="1230" y="400" width="90" height="320" fill="#d83be9"/><text x="1275" y="540" font-size="26" fill="#111" font-weight="700" text-anchor="middle">HAMLEYS</text>
+</g>
+<g fill="#fff" stroke="#222" stroke-width="3"><rect x="390" y="545" width="160" height="82" rx="18"/><rect x="570" y="545" width="170" height="82" rx="18"/><rect x="760" y="545" width="170" height="82" rx="18"/></g><g stroke="#222" stroke-width="3"><path d="M400 550l140 72m0-72l-140 72M580 550l150 72m0-72l-150 72M770 550l150 72m0-72l-150 72"/></g>
+<g stroke="#222" stroke-width="2">
+<rect x="300" y="625" width="70" height="95" fill="#7d271d"/><text x="335" y="680" font-size="16" fill="#fff" text-anchor="middle" transform="rotate(-90 335 680)">INC.5</text>
+<rect x="370" y="625" width="70" height="95" fill="#e51d45"/><text x="405" y="680" font-size="18" fill="#111" text-anchor="middle">COCO</text>
+<rect x="440" y="625" width="70" height="95" fill="#e51d45"/><text x="475" y="680" font-size="20" fill="#111" text-anchor="middle">W</text>
+<rect x="510" y="625" width="70" height="95" fill="#e51d45"/><text x="545" y="680" font-size="15" fill="#111" text-anchor="middle">BIBA</text>
+<rect x="580" y="625" width="85" height="95" fill="#f6e08d"/><text x="622" y="680" font-size="14" fill="#111" text-anchor="middle">DA MILANO</text>
+<rect x="665" y="625" width="150" height="95" fill="#d83be9"/><text x="740" y="680" font-size="22" fill="#111" text-anchor="middle">LITTLE SHOP</text>
+<rect x="815" y="625" width="60" height="95" fill="#d83be9"/><text x="845" y="680" font-size="13" fill="#111" text-anchor="middle">TOMMY</text>
+<rect x="875" y="625" width="100" height="95" fill="#d83be9"/><text x="925" y="680" font-size="14" fill="#111" text-anchor="middle">LITTLE TAGS</text>
+<rect x="975" y="625" width="65" height="95" fill="#d83be9"/><text x="1007" y="680" font-size="14" fill="#111" text-anchor="middle">US POLO</text>
+<rect x="1040" y="625" width="75" height="95" fill="#d83be9"/><text x="1077" y="680" font-size="14" fill="#111" text-anchor="middle">ADIDAS</text>
+<rect x="1115" y="625" width="65" height="95" fill="#d83be9"/><text x="1147" y="680" font-size="14" fill="#111" text-anchor="middle">MANGO</text>
+<rect x="970" y="720" width="65" height="65" fill="#59666e"/><text x="1002" y="758" font-size="14" fill="#fff" text-anchor="middle">BOSE</text>
+<rect x="1035" y="720" width="65" height="65" fill="#f8e58a"/><text x="1067" y="758" font-size="13" fill="#111" text-anchor="middle">PURE HOME</text>
+<rect x="1100" y="720" width="65" height="65" fill="#d83be9"/><text x="1132" y="758" font-size="13" fill="#111" text-anchor="middle">UCB KIDS</text>
+<rect x="1165" y="720" width="155" height="65" fill="#d83be9"/><text x="1242" y="758" font-size="17" fill="#111" text-anchor="middle">MOTHERCARE</text>
+</g>
+<g fill="#fff" stroke="#333" stroke-width="5"><circle cx="275" cy="510" r="70"/><circle cx="1035" cy="510" r="70"/></g><g fill="#222" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle"><text x="275" y="515">LIFT</text><text x="1035" y="515">LIFT</text></g>
+<g font-family="Arial" font-size="17" fill="#111"><text x="375" y="380">RESTROOMS</text><text x="500" y="380">RESTROOMS</text><text x="650" y="380">EXIT / FIRE EXIT</text></g>
+<g font-family="Arial" font-size="17" font-weight="700" fill="#111"><text x="55" y="800">SAMPLE MAP REDRAW · STORE POSITIONS ARE APPROXIMATE</text><text x="990" y="800">LEVEL 3 CAR PARKING</text></g>
+</svg>
