@@ -63,3 +63,22 @@ The interface is HTML, CSS and JavaScript, with one Vercel serverless function a
 - No facial recognition, identity matching or cross-camera person re-identification is included.
 
 For a real mall pilot, connect the shopper directory to the mall's verified store data, obtain retailer pricing/inventory feeds, and connect the operations views to authorised camera analytics and the SENTRIX event API. Add authentication, access controls, retention rules, consent/signage and operational monitoring before production use.
+
+
+## Barcode demo images and sample products
+
+The showcase includes two hand-held product examples in `showcase/assets/`:
+- `demo-cereal-barcode.jpg` — sample cereal box, barcode `8901234567890`.
+- `demo-shampoo-barcode.jpg` — sample shampoo bottle, barcode `8901234567807`.
+
+Use the **Try this barcode** buttons on Smart shopping to add either demo item to the basket. The manual barcode field and camera/image scanner are also available. The demo barcodes are prototype-only identifiers and are not real retail catalogue records.
+
+## SENTRIX assistant modes and languages
+
+The Mall Assistant has two modes in the same chat:
+- **Mall guide** — answers store and facility questions using the Quest third-floor map directory sent as text context to Adaption. The model receives the named locations and their approximate positions; it does not receive a visual understanding of the map image.
+- **Ask SENTRIX** — answers general shopping, product, basket and retail questions. It does not have live store inventory, live prices or external real-time mall data.
+
+Choose **English, Hindi or Bengali** before typing or using the microphone. Voice recognition and spoken replies use the browser/device speech services; language availability and voice quality depend on the browser and installed voices. If browser speech recognition does not support the selected language, typing remains available.
+
+The Adaption function receives `question`, `mode` and `language`. It receives the map directory as part of the system prompt, so map answers are grounded in the textual directory rather than an image upload.
