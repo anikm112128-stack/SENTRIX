@@ -18,7 +18,7 @@
 <table>
   <tr>
     <td width="50%"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80" alt="Products arranged in a grocery store" width="100%" /><br/><strong>Shopper tools</strong><br/>Scan products, review item details and build a basket with an estimated total.</td>
-    <td width="50%"><img src="https://images.unsplash.com/photo-1519567241046-7f570eee3e0e?auto=format&fit=crop&w=900&q=80" alt="Shopping mall interior" width="100%" /><br/><strong>Mall experience</strong><br/>Explore a sample mall directory and floor map to find stores and zones.</td>
+    <td width="50%"><img src="https://images.unsplash.com/photo-1761333485882-c60907725574?auto=format&fit=crop&fm=jpg&q=80&w=1200" alt="Shopping mall interior" width="100%" /><br/><strong>Mall experience</strong><br/>Explore a sample mall directory and floor map to find stores and zones.</td>
   </tr>
   <tr>
     <td width="50%"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80" alt="Analytics dashboard on a screen" width="100%" /><br/><strong>Operations dashboard</strong><br/>Review demo footfall, zone activity and event history.</td>
