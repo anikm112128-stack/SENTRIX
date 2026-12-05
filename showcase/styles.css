@@ -367,3 +367,55 @@ body.app-body{
  .view-heading h1{font-size:30px}
  .surface{border-radius:11px}
 }
+
+
+/* Strongly visible showcase redesign. These selectors intentionally target
+   the actual showcase layout and take precedence over earlier prototype rules. */
+body.app-body{background:#f1f5f9!important;color:#15263b!important;font-family:'DM Sans',sans-serif!important}
+.app-shell{background:#f1f5f9!important}
+.app-sidebar{background:#101f33!important;color:#eaf1f8!important;border-right:1px solid #243951!important;box-shadow:10px 0 35px #13243b12!important}
+.app-brand{color:#fff!important;font-size:18px!important;letter-spacing:.13em!important}
+.app-brand small{color:#8fa7bf!important}
+.workspace-label{color:#8ca2b9!important;font-size:9px!important;letter-spacing:.2em!important}
+.side-link{color:#bdcbd9!important;border:1px solid transparent!important;border-radius:9px!important;margin:3px 10px!important;padding:12px 13px!important;transition:all .25s ease!important}
+.side-link:hover{background:#ffffff12!important;color:#fff!important;transform:translateX(4px)!important}
+.side-link.active{background:linear-gradient(100deg,#0b8f83,#176a70)!important;color:#fff!important;border-color:#4bd0bc55!important;box-shadow:inset 3px 0 #83ead8,0 8px 18px #06182755!important}
+.app-topbar{background:#ffffffed!important;border-bottom:1px solid #dce5ed!important;box-shadow:0 5px 20px #1a34490b!important}
+.breadcrumb,.breadcrumb b{color:#31475f!important}
+.demo-tag{background:#e8f5f2!important;color:#087f78!important;border:1px solid #c5e5de!important;border-radius:5px!important;padding:7px 10px!important;font-weight:700!important;letter-spacing:.12em!important}
+.avatar-button{background:#e9f0f5!important;color:#203c56!important;border:1px solid #d5e0e8!important}
+.app-content{max-width:1560px!important;padding:42px clamp(20px,4vw,58px) 58px!important}
+.view-heading{padding:0 0 25px!important;border-bottom:1px solid #dce5ed!important;margin-bottom:28px!important}
+.view-heading h1{font-family:'Manrope',sans-serif!important;color:#14283f!important;font-size:clamp(32px,4vw,46px)!important;letter-spacing:-.055em!important;font-weight:800!important}
+.view-heading p{color:#63768b!important;font-size:14px!important;line-height:1.8!important}
+.eyebrow,.mini-kicker{color:#087f78!important;letter-spacing:.17em!important;font-weight:800!important}
+.surface{background:#fff!important;color:#263a50!important;border:1px solid #dce5ed!important;border-radius:14px!important;box-shadow:0 8px 26px #1b34490b!important;padding:22px!important}
+.surface:hover{border-color:#9dcfc7!important;box-shadow:0 16px 36px #1b344918!important;transform:translateY(-2px)!important}
+.surface-heading h2,.basket-title h2,.checkout-card h2{color:#172c44!important;font-family:'Manrope',sans-serif!important;font-weight:800!important;letter-spacing:-.03em!important}
+.surface-heading p{color:#718297!important;line-height:1.65!important}
+.action-primary{background:linear-gradient(135deg,#087f78,#0b9b8e)!important;color:#fff!important;border:1px solid #087f78!important;border-radius:8px!important;padding:12px 17px!important;font-weight:700!important;box-shadow:0 5px 15px #087f7825!important}
+.action-primary:hover{background:linear-gradient(135deg,#09988c,#16b09f)!important;box-shadow:0 10px 23px #087f7838!important;transform:translateY(-3px)!important}
+.action-secondary{background:#f5f8fb!important;color:#29435d!important;border:1px solid #d7e1e9!important;border-radius:8px!important;padding:11px 15px!important}
+.action-secondary:hover{background:#eaf6f3!important;color:#087f78!important;border-color:#91cfc4!important;transform:translateY(-3px)!important}
+.text-button{color:#087f78!important}
+input,select{background:#f8fafc!important;color:#253c54!important;border:1px solid #d8e2eb!important;border-radius:7px!important;padding:11px!important}
+input:focus,select:focus{outline:3px solid #087f7825!important;border-color:#0a9488!important}
+.scanner-symbol,.assistant-orb,.help-icon{background:#e7f5f2!important;color:#087f78!important}
+.basket-preview,.checkout-card,.assistant-chat-card,.assistant-map-card,.directory-card,.quest-map-card{background:#fff!important}
+.assistant-intro{background:linear-gradient(110deg,#f0f8f7,#fff)!important;border-bottom:1px solid #e2eaf0!important}
+.assistant-messages{background:#f8fafc!important}
+.assistant-message.bot>div{background:#edf2f6!important;color:#2b4158!important;border:1px solid #e0e8ef!important}
+.assistant-message.user>div{background:#e2f4ef!important;color:#194c45!important;border:1px solid #c4e5dc!important}
+.assistant-input-row{background:#fff!important;border-top:1px solid #e5ebf0!important}
+.assistant-suggestions button{background:#f3f7fa!important;color:#526a80!important;border:1px solid #dce5ec!important;border-radius:20px!important;padding:8px 12px!important}
+.metric-card,.zone-card{background:linear-gradient(145deg,#fff,#f7fafc)!important}
+.metric-card strong,.zone-card h2{color:#162d45!important}
+.bar-track,.progress-track{background:#eaf0f4!important}
+.bar-track i,.progress-track i{background:linear-gradient(90deg,#087f78,#5bd0bd)!important}
+.app-footer{color:#8090a2!important;border-top:1px solid #dce5ed!important}
+.scroll-reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.scroll-reveal.is-visible{opacity:1;transform:translateY(0)}
+button:not(:disabled){transition:transform .22s ease,box-shadow .22s ease,background .22s ease!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #087f7855!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){.scroll-reveal{opacity:1;transform:none}*{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:760px){.app-content{padding:24px 15px 45px!important}.surface{padding:17px!important}.view-heading h1{font-size:31px!important}}
