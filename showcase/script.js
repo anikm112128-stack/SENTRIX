@@ -312,34 +312,20 @@ function setupAssistantVoice(){
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   state.textContent="Voice language set to "+$("#assistantLanguage").selectedOptions[0].textContent+".";
  });
- mic.addEventListener("click",async()=>{
+ mic.addEventListener("click",()=>{
+  // Keep start() inside the original tap event for mobile browser compatibility.
   if(!window.isSecureContext){
-   state.textContent="Microphone access requires HTTPS. Open the deployed SENTRIX site over HTTPS.";
+   state.textContent="Microphone access requires HTTPS. Open SENTRIX over HTTPS.";
    return;
   }
-  if(!navigator.mediaDevices?.getUserMedia){
-   state.textContent="This browser cannot request microphone access. Try Chrome or type your question.";
-   return;
-  }
-  mic.disabled=true;
-  state.textContent="Requesting microphone access…";
-  let permissionStream;
+  assistantRecognition.lang=voiceLocale();
+  state.textContent="Starting microphone…";
   try{
-   permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
-   permissionStream.getTracks().forEach(track=>track.stop());
-   assistantRecognition.lang=voiceLocale();
    assistantRecognition.start();
   }catch(error){
-   if(permissionStream)permissionStream.getTracks().forEach(track=>track.stop());
-   const messages={
-    NotAllowedError:"Microphone permission is blocked. Allow microphone access in the browser site settings, then reload SENTRIX.",
-    NotFoundError:"No microphone was found on this device.",
-    NotReadableError:"The microphone is busy in another app. Close that app and try again.",
-    SecurityError:"The browser blocked microphone access. Open SENTRIX over HTTPS and check site permissions.",
-    InvalidStateError:"Voice recognition is already active. Wait a moment and try again."
-   };
-   state.textContent=messages[error.name]||("Could not start voice input: "+error.message);
-   mic.disabled=false;
+   state.textContent=error.name==="InvalidStateError"
+    ?"Voice recognition is already active. Wait a moment and try again."
+    :"Could not start voice input. Check microphone permission and try again.";
   }
  });
 }
