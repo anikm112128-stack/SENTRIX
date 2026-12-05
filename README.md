@@ -237,3 +237,7 @@ A visible item is only an observation. It does not establish who owns it or what
 ## Interactive shopper and mall prototype
 
 The standalone interactive prototype is available in [`showcase/`](showcase/README.md). It includes barcode-based product lookup, an editable shopping basket with estimated item prices and CSV export, a sample mall directory and floor map, plus mall operations views for footfall, zone activity and event history. See the showcase README for local setup, deployment settings and important integration limits. The showcase uses browser-local demo data and does not connect to live mall cameras, retailer pricing feeds or checkout systems.
+
+
+### AI mall wayfinding
+The shopper interface includes an AI mall guide that answers location questions using a clearly labelled sample Level 1 map and highlights the matching section. Configure `ADAPTION_API_KEY` as a Vercel server-side environment variable; the key is not exposed to the browser. See [`showcase/README.md`](showcase/README.md) for setup and limitations.
