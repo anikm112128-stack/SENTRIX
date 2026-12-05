@@ -22,10 +22,10 @@ const MALL_DIRECTORY=[
 const MALL_DIRECTORY_ADDITIONS=[{"name":"Sunday Days Co","category":"eyewear and watches","location":"Upper shop row, between the Lifestyle Store and Samsung."},{"name":"Jamerson","category":"travel and leisure","location":"Upper shop row, just right of the restroom area."},{"name":"Coffee shop","category":"coffee","location":"Upper middle shop row near the parking access."},{"name":"W","category":"women's fashion","location":"Lower-left shop row, just right of the red footwear section."},{"name":"Biba","category":"women's ethnic wear","location":"Lower-left to middle shop row, beside Da Milano."},{"name":"Da Milano","category":"handbags and accessories","location":"Lower shop row, left of Little Shop."},{"name":"Tommy Hilfiger Kids","category":"kids fashion","location":"Lower middle shop row, just right of Little Shop."},{"name":"US Polo Kids","category":"kids fashion","location":"Lower middle shop row, right of Little Tags Luxury."},{"name":"Adidas Kids","category":"kids fashion and sportswear","location":"Lower middle shop row, right of US Polo Kids."},{"name":"Coffee / food outlets","category":"food and beverage","location":"Small units along the upper shop row; exact tenant names are not fully legible on this sample map."},{"name":"Exit and fire safety points","category":"safety facilities","location":"Marked on the upper row near the restrooms and parking access."}];
 MALL_DIRECTORY.push(...MALL_DIRECTORY_ADDITIONS);
 const KEYWORDS=[
-["OnePlus",/one\s*plus|phone|mobile|smartphone/],["Samsung",/samsung|electronics|electronic|laptop|gadget/],
+["OnePlus",/one\\s*plus|phone|mobile|smartphone|फोन|मोबाइल|ফোন|মোবাইল/],["Samsung",/samsung|electronics|electronic|laptop|gadget|इलेक्ट्रॉनिक्स|ল্যাপটপ/],
 ["GKB Opticals",/gkb|optical|glasses|spectacles|eyewear/],["Hamleys",/hamleys|toy|toys/],
-["Looks Saloon",/salon|beauty/],["Restrooms",/restroom|toilet|washroom/],
-["Level 3 Car Parking",/parking|car park/],["Lift and escalator areas",/lift|elevator|escalator/],
+["Looks Saloon",/salon|beauty|सैलून|সালোঁ/],["Restrooms",/restroom|toilet|washroom|शौचालय|टॉयलेट|बाथरूम|শৌচাগার|বাথরুম/],
+["Level 3 Car Parking",/parking|car park|पार्किंग|গাড়ি পার্কিং/],["Lift and escalator areas",/lift|elevator|escalator|लिफ्ट|এলিভেটর|লিফট/],
 ["Bose",/bose|headphones|speaker|audio/],["Address Home",/address home|home decor|homeware/],
 ["Pure Home",/pure home/],["Mothercare",/mothercare|baby product/],["Mango Kids",/mango kids/],["UCB Kids",/ucb kids/]
 ];
