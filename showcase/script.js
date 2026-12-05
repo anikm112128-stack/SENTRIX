@@ -168,56 +168,110 @@ $$("[data-zone]").forEach(button=>button.addEventListener("click",()=>selectZone
 $("#storeSearch").addEventListener("input",e=>renderStores(e.target.value));
 
 
-/* Mall guide: the model is instructed to answer only from this sample directory. */
-const assistantLocations = [
- {name:"Food Court",keywords:["food court","restaurant","dining","eat","food"],stores:["Spice Route","Green Bowl"],landmark:"Near the east side of the Level 1 map, opposite Fashion Avenue."},
- {name:"Fashion Avenue",keywords:["fashion","clothes","clothing","apparel","dress"],stores:["Style District","Urban Threads"],landmark:"On the west side of Level 1, across the main corridor from the Food Court."},
- {name:"Tech Hub",keywords:["tech","electronics","phone","laptop","gadget"],stores:["Tech Point","Gadget Gallery"],landmark:"On the south-west side of Level 1, below Fashion Avenue on the sample map."},
- {name:"Central Atrium",keywords:["atrium","central","daily needs","grocery","groceries"],stores:["Daily Needs"],landmark:"In the central-eastern part of Level 1, beside the main corridor."},
- {name:"Main Entrance",keywords:["entrance","entry","customer desk","help desk","information desk"],stores:["Customer Desk"],landmark:"At the centre of the south entrance side of Level 1."}
+/* Mall guide: locations and descriptions are grounded in the supplied Quest third-floor map. */
+const assistantLocations=[
+{name:"Lifestyle Store",category:"Department store, fashion and home lifestyle",keywords:["lifestyle store","department store","lifestyle"],landmark:"At the far left end of the floor map.",x:9,y:50},
+{name:"Looks Saloon",category:"Salon and beauty",keywords:["looks saloon","salon","beauty"],landmark:"Near the upper-left end, above OnePlus.",x:20,y:16},
+{name:"OnePlus",category:"Phones and electronics",keywords:["oneplus","one plus","phone","mobile","smartphone"],landmark:"On the upper-left shop row, just below Looks Saloon.",x:20,y:35},
+{name:"Samsung",category:"Electronics and mobile phones",keywords:["samsung","electronics","electronic","laptop","gadget"],landmark:"On the upper shop row, left of the optical stores.",x:30,y:36},
+{name:"GKB Opticals",category:"Eyewear and opticals",keywords:["gkb","gkb opticals","optical","glasses","spectacles"],landmark:"On the upper shop row, just right of Samsung.",x:36,y:36},
+{name:"Himalaya Opticals",category:"Eyewear and opticals",keywords:["himalaya opticals","himalaya","eyewear"],landmark:"On the upper shop row, immediately right of GKB Opticals.",x:43,y:36},
+{name:"Hamleys",category:"Toys and kids",keywords:["hamleys","toy","toys"],landmark:"At the far right end of the floor map.",x:91,y:46},
+{name:"Address Home",category:"Home and lifestyle",keywords:["address home","home decor","homeware"],landmark:"On the right side, just left of Hamleys.",x:81,y:51},
+{name:"Little Shop",category:"Kids and fashion",keywords:["little shop"],landmark:"Along the lower middle shop row.",x:49,y:72},
+{name:"Little Tags Luxury",category:"Kids and fashion",keywords:["little tags","luxury kids"],landmark:"Along the lower middle shop row, to the right of Little Shop.",x:57,y:73},
+{name:"Bose",category:"Audio and electronics",keywords:["bose","headphones","speaker","audio"],landmark:"Near the lower-right side of the map.",x:74,y:84},
+{name:"Pure Home",category:"Home and lifestyle",keywords:["pure home"],landmark:"On the lower-right shop row, beside Bose.",x:79,y:84},
+{name:"UCB Kids",category:"Kids wear",keywords:["ucb kids"],landmark:"On the lower-right shop row, to the right of Pure Home.",x:85,y:84},
+{name:"Mothercare",category:"Baby and kids",keywords:["mothercare","baby products"],landmark:"At the lower-right end of the map, beside UCB Kids.",x:92,y:84},
+{name:"Mango Kids",category:"Kids wear",keywords:["mango kids"],landmark:"Along the lower shop row, near the right-side lift.",x:66,y:73},
+{name:"Restrooms",category:"Facilities",keywords:["restroom","restrooms","toilet","toilets","washroom","washrooms"],landmark:"The restroom symbols are on the upper shop row, left of the centre.",x:43,y:29},
+{name:"Level 3 Car Parking",category:"Parking",keywords:["parking","car park","car parking"],landmark:"Across the upper section of the map, above the stores.",x:68,y:18},
+{name:"Lift and escalator areas",category:"Facilities",keywords:["lift","elevator","escalator"],landmark:"Circular lift or escalator areas are shown near the left-centre and right-centre of the map.",x:72,y:52}
 ];
 function addAssistantMessage(text,kind="bot"){
  const host=$("#assistantMessages"),node=document.createElement("div");
  node.className="assistant-message "+kind;
- const safe=escapeHtml(text).replace(/\n/g,"<br>");
- node.innerHTML=(kind==="bot"?'<span class="message-avatar">S</span>':'')+'<div><small>'+(kind==="bot"?"SENTRIX ASSISTANT":"YOU")+'</small><p>'+safe+'</p></div>';
+ node.innerHTML=(kind==="bot"?'<span class="message-avatar">S</span>':'')+'<div><small>'+(kind==="bot"?"SENTRIX ASSISTANT":"YOU")+'</small><p>'+escapeHtml(text).replace(/\n/g,"<br>")+'</p></div>';
  host.appendChild(node);host.scrollTop=host.scrollHeight;
 }
-function highlightAssistantLocation(name){
- const location=assistantLocations.find(item=>item.name===name);
- $(".mini-map-zone").forEach(button=>button.classList.toggle("selected",!!location&&button.dataset.miniZone===name));
- if(!location){$("#assistantMapHint").textContent="No matching section found on the sample map.";$("#assistantLocationResult").innerHTML='<span class="mini-kicker">SELECTED LOCATION</span><b>No exact match</b><p>Try a store name, category or facility shown in the sample directory.</p>';return}
- $("#assistantMapHint").textContent=location.name+" highlighted on the sample map.";
- $("#assistantLocationResult").innerHTML='<span class="mini-kicker">SELECTED LOCATION · LEVEL 1</span><b>'+escapeHtml(location.name)+'</b><p>'+escapeHtml(location.landmark)+'</p><small>Stores: '+escapeHtml(location.stores.join(", "))+'</small>';
+function selectMallLocation(location){
+ if(!location)return;
+ $$("[data-location]").forEach(button=>button.classList.toggle("selected",Number(button.dataset.location)===assistantLocations.indexOf(location)));
+ const hint=$("#assistantMapHint");if(hint)hint.textContent=location.name+" · approximate position on the supplied map.";
+ const result=$("#assistantLocationResult");
+ if(result)result.innerHTML='<span class="mini-kicker">SELECTED LOCATION · THIRD FLOOR</span><b>'+escapeHtml(location.name)+'</b><p>'+escapeHtml(location.landmark)+'</p><small>'+escapeHtml(location.category)+'</small>';
+ const selected=$("#selectedZone");
+ if(selected)selected.innerHTML='<span class="mini-kicker">SELECTED LOCATION · THIRD FLOOR</span><h3>'+escapeHtml(location.name)+'</h3><p>'+escapeHtml(location.landmark)+'</p><small>'+escapeHtml(location.category)+'</small>';
+}
+function drawMapMarkers(containerId){
+ const host=$("#"+containerId);if(!host)return;
+ host.innerHTML=assistantLocations.map((item,index)=>'<button type="button" class="quest-marker" style="left:'+item.x+'%;top:'+item.y+'%" data-location="'+index+'" aria-label="'+escapeHtml(item.name)+'" title="'+escapeHtml(item.name)+'">'+(index+1)+'</button>').join("");
+ $$("[data-location]",host).forEach(button=>button.addEventListener("click",()=>selectMallLocation(assistantLocations[Number(button.dataset.location)])));
 }
 function localLocationMatch(question){
  const q=question.toLowerCase();
- return assistantLocations.find(item=>item.keywords.some(word=>q.includes(word))||item.stores.some(store=>q.includes(store.toLowerCase())));
+ return assistantLocations.find(item=>item.keywords.some(word=>q.includes(word)));
+}
+let assistantSpeakEnabled=true;
+let assistantRecognition=null;
+function speakAssistant(text){
+ if(!assistantSpeakEnabled||!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-IN";utterance.rate=1;
+ window.speechSynthesis.speak(utterance);
+}
+function setupAssistantVoice(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const mic=$("#assistantMic"),state=$("#assistantVoiceState"),toggle=$("#assistantVoiceToggle");
+ if(!("speechSynthesis" in window))state.textContent="Spoken replies are not supported in this browser.";
+ toggle.addEventListener("click",()=>{
+  assistantSpeakEnabled=!assistantSpeakEnabled;toggle.classList.toggle("active",assistantSpeakEnabled);
+  toggle.textContent=assistantSpeakEnabled?"🔊 Speak replies: On":"🔇 Speak replies: Off";
+  if(!assistantSpeakEnabled&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+ });
+ if(!Recognition){mic.disabled=true;mic.title="Voice input is not supported in this browser.";state.textContent="Voice input is not supported here. You can still type your question.";return;}
+ assistantRecognition=new Recognition();assistantRecognition.lang="en-IN";assistantRecognition.interimResults=false;assistantRecognition.maxAlternatives=1;
+ assistantRecognition.onstart=()=>{mic.classList.add("recording");state.textContent="Listening… speak your question now."};
+ assistantRecognition.onresult=event=>{
+  const transcript=event.results?.[0]?.[0]?.transcript||"";
+  $("#assistantInput").value=transcript;state.textContent=transcript?"Heard: "+transcript:"No speech was detected.";
+  if(transcript)askMallAssistant(transcript);
+ };
+ assistantRecognition.onerror=event=>{state.textContent=event.error==="not-allowed"?"Microphone permission was blocked. Allow microphone access in your browser.":"Voice input error: "+event.error;};
+ assistantRecognition.onend=()=>mic.classList.remove("recording");
+ mic.addEventListener("click",()=>{try{assistantRecognition.start()}catch{state.textContent="Voice recognition is already active."}});
 }
 async function askMallAssistant(question){
  const q=String(question||"").trim();if(!q)return;
  addAssistantMessage(q,"user");$("#assistantInput").value="";
  const send=$("#assistantSend");send.disabled=true;send.textContent="Thinking…";
- const match=localLocationMatch(q);if(match)highlightAssistantLocation(match.name);
- const pending=document.createElement("div");pending.className="assistant-message bot assistant-pending";pending.innerHTML='<span class="message-avatar">S</span><div><small>SENTRIX ASSISTANT</small><p>Checking the sample mall directory…</p></div>';$("#assistantMessages").appendChild(pending);
+ const match=localLocationMatch(q);if(match)selectMallLocation(match);
+ const pending=document.createElement("div");pending.className="assistant-message bot assistant-pending";
+ pending.innerHTML='<span class="message-avatar">S</span><div><small>SENTRIX ASSISTANT</small><p>Checking the third-floor directory…</p></div>';
+ $("#assistantMessages").appendChild(pending);
  try{
   const response=await fetch("/api/mall-assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"The mall assistant is unavailable right now.");
-  pending.remove();addAssistantMessage(data.answer||"I couldn't find that in the sample mall directory.");
-  const located=assistantLocations.find(item=>data.location===item.name)||match;
-  if(located)highlightAssistantLocation(located.name);
-  else if(data.location)highlightAssistantLocation(data.location);
+  if(!response.ok)throw new Error(data.error||"The mall assistant is unavailable. Check Vercel function logs.");
+  pending.remove();const answer=data.answer||"I couldn't find that on the supplied map.";addAssistantMessage(answer);
+  const located=assistantLocations.find(item=>item.name===data.location)||match;if(located)selectMallLocation(located);
+  speakAssistant(answer);$("#assistantVoiceState").textContent=data.model?"Answered using "+data.model:"Answer received.";
  }catch(error){
-  pending.remove();
-  if(error.message.includes("not configured")){
-   addAssistantMessage("The AI guide needs an Adaption API key. Add ADAPTION_API_KEY in Vercel's Environment Variables, then redeploy. The sample map and directory remain available while you configure it.");
-  }else addAssistantMessage(error.message+" Please try again.");
+  pending.remove();addAssistantMessage(error.message+" You can still use the map markers and directory.");
+  $("#assistantVoiceState").textContent="Request failed. Check the Vercel function logs and Adaption API key.";
  }finally{send.disabled=false;send.innerHTML='Ask <span>→</span>'}
 }
 $("#assistantForm").addEventListener("submit",event=>{event.preventDefault();askMallAssistant($("#assistantInput").value)});
-$("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
-$("[data-mini-zone]").forEach(button=>button.addEventListener("click",()=>{const loc=assistantLocations.find(item=>item.name===button.dataset.miniZone);if(loc){highlightAssistantLocation(loc.name);addAssistantMessage(loc.name+" is on Level 1. "+loc.landmark+" Stores here: "+loc.stores.join(", "));}}));
+$$("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
+drawMapMarkers("questMapMarkers");drawMapMarkers("assistantMapMarkers");setupAssistantVoice();
+$("#storeSearch").addEventListener("input",event=>renderStores(event.target.value));
+function renderStores(query=""){
+ const matches=assistantLocations.filter(item=>(item.name+" "+item.category).toLowerCase().includes(query.toLowerCase()));
+ $("#storeDirectory").innerHTML=matches.length?matches.map(item=>'<button class="store-row" data-store-location="'+assistantLocations.indexOf(item)+'"><span class="store-icon">⌂</span><span><b>'+escapeHtml(item.name)+'</b><small>'+escapeHtml(item.category)+' · Third floor</small></span><span>↗</span></button>').join(""):'<p class="empty-basket">No matching stores found on the supplied map.</p>';
+ $$("[data-store-location]").forEach(button=>button.addEventListener("click",()=>selectMallLocation(assistantLocations[Number(button.dataset.storeLocation)])));
+}
+renderStores();
 
 function renderFootfall(){
  const values=[22,30,38,52,67,83,76,91,72,57,43,31];

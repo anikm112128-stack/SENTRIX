@@ -1,86 +1,72 @@
-// Vercel serverless function. Keep Adaption credentials on the server.
-const MALL_DIRECTORY = [
-  { name: "Food Court", stores: ["Spice Route", "Green Bowl"], location: "East side of Level 1, opposite Fashion Avenue." },
-  { name: "Fashion Avenue", stores: ["Style District", "Urban Threads"], location: "West side of Level 1, across the main corridor from the Food Court." },
-  { name: "Tech Hub", stores: ["Tech Point", "Gadget Gallery"], location: "South-west side of Level 1, below Fashion Avenue on the sample map." },
-  { name: "Central Atrium", stores: ["Daily Needs"], location: "Central-eastern part of Level 1, beside the main corridor." },
-  { name: "Main Entrance", stores: ["Customer Desk"], location: "Centre of the south entrance side of Level 1." }
+// Vercel serverless function. Adaption credentials stay on the server.
+const MALL_DIRECTORY=[
+{name:"Lifestyle Store",category:"department store, fashion and home lifestyle",location:"Far left end of the third-floor map."},
+{name:"Looks Saloon",category:"salon and beauty",location:"Upper-left end, above OnePlus."},
+{name:"OnePlus",category:"phones and electronics",location:"Upper-left shop row, below Looks Saloon."},
+{name:"Samsung",category:"electronics and mobile phones",location:"Upper shop row, left of the optical stores."},
+{name:"GKB Opticals",category:"eyewear and opticals",location:"Upper shop row, just right of Samsung."},
+{name:"Himalaya Opticals",category:"eyewear and opticals",location:"Upper shop row, immediately right of GKB Opticals."},
+{name:"Hamleys",category:"toys and kids",location:"Far right end of the map."},
+{name:"Address Home",category:"home and lifestyle",location:"Right side, just left of Hamleys."},
+{name:"Little Shop",category:"kids and fashion",location:"Lower middle shop row."},
+{name:"Little Tags Luxury",category:"kids and fashion",location:"Lower middle shop row, right of Little Shop."},
+{name:"Bose",category:"audio and electronics",location:"Lower-right side of the map."},
+{name:"Pure Home",category:"home and lifestyle",location:"Lower-right shop row, beside Bose."},
+{name:"UCB Kids",category:"kids wear",location:"Lower-right shop row, right of Pure Home."},
+{name:"Mothercare",category:"baby and kids",location:"Lower-right end, beside UCB Kids."},
+{name:"Mango Kids",category:"kids wear",location:"Lower shop row, near the right-side lift."},
+{name:"Restrooms",category:"facilities",location:"Restroom symbols on the upper shop row, left of centre."},
+{name:"Level 3 Car Parking",category:"parking",location:"Across the upper section of the map, above the stores."},
+{name:"Lift and escalator areas",category:"facilities",location:"Circular lift or escalator areas near the left-centre and right-centre."}
 ];
-
-module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed." });
+const KEYWORDS=[
+["OnePlus",/one\s*plus|phone|mobile|smartphone/],["Samsung",/samsung|electronics|electronic|laptop|gadget/],
+["GKB Opticals",/gkb|optical|glasses|spectacles|eyewear/],["Hamleys",/hamleys|toy|toys/],
+["Looks Saloon",/salon|beauty/],["Restrooms",/restroom|toilet|washroom/],
+["Level 3 Car Parking",/parking|car park/],["Lift and escalator areas",/lift|elevator|escalator/],
+["Bose",/bose|headphones|speaker|audio/],["Address Home",/address home|home decor|homeware/],
+["Pure Home",/pure home/],["Mothercare",/mothercare|baby product/],["Mango Kids",/mango kids/],["UCB Kids",/ucb kids/]
+];
+function findLocation(question){
+ const q=question.toLowerCase();
+ const exact=MALL_DIRECTORY.find(item=>q.includes(item.name.toLowerCase()));if(exact)return exact;
+ const keyword=KEYWORDS.find(([,pattern])=>pattern.test(q));
+ return keyword?MALL_DIRECTORY.find(item=>item.name===keyword[0]):null;
+}
+module.exports=async function handler(req,res){
+ res.setHeader("Cache-Control","no-store");
+ if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).json({error:"Method not allowed. Send a POST request."});}
+ const apiKey=process.env.ADAPTION_API_KEY;
+ if(!apiKey)return res.status(503).json({error:"ADAPTION_API_KEY is missing from Vercel Environment Variables. Add it as a Secret and redeploy."});
+ const question=typeof req.body?.question==="string"?req.body.question.trim():"";
+ if(!question||question.length>240)return res.status(400).json({error:"Enter a question of up to 240 characters."});
+ const model=process.env.ADAPTION_MODEL||"glm-5.2",matched=findLocation(question);
+ const systemPrompt=[
+ "You are SENTRIX, a concise and friendly mall wayfinding assistant.",
+ "Answer only about the supplied Quest third-floor map. This is a sample map reference, not a live directory.",
+ "Use only stores and facilities in this directory. Never invent a store, floor, route, distance, entrance, opening hour or facility.",
+ "If the user asks about a place not listed, say it is not identifiable on this map. Do not guess.",
+ "When relevant, mention the third floor, approximate map position and nearest named landmark. Keep replies under 75 words.",
+ "Directory: "+JSON.stringify(MALL_DIRECTORY)
+ ].join("\n");
+ try{
+  const upstream=await fetch("https://api.prod.adaptionlabs.ai/api/v1/chat/completions",{
+   method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
+   body:JSON.stringify({model,messages:[{role:"system",content:systemPrompt},{role:"user",content:question}],max_tokens:180,temperature:0.2}),
+   signal:AbortSignal.timeout(18000)
+  });
+  const payload=await upstream.json().catch(()=>({}));
+  if(!upstream.ok){
+   console.error("Adaption API error",upstream.status,payload?.error?.message||"");
+   if(upstream.status===401||upstream.status===403)return res.status(502).json({error:"Adaption rejected the API key. Check that ADAPTION_API_KEY is current and saved as a Secret."});
+   if(upstream.status===404)return res.status(502).json({error:"The selected Adaption model was not found. Check ADAPTION_MODEL against the models enabled for your account."});
+   return res.status(502).json({error:"Adaption returned HTTP "+upstream.status+". Check the Vercel function logs."});
   }
-
-  const apiKey = process.env.ADAPTION_API_KEY;
-  if (!apiKey) {
-    return res.status(503).json({ error: "Adaption API key is not configured." });
-  }
-
-  const question = typeof req.body?.question === "string" ? req.body.question.trim() : "";
-  if (!question || question.length > 240) {
-    return res.status(400).json({ error: "Enter a question of up to 240 characters." });
-  }
-
-  const model = process.env.ADAPTION_MODEL || "glm-5.2";
-  const systemPrompt = [
-    "You are SENTRIX, a concise and helpful mall wayfinding assistant.",
-    "You are answering questions about a fictional sample mall named Sentrix Central Mall.",
-    "Use ONLY the mall directory supplied below. Never invent stores, floors, entrances, routes, facilities, distances, opening hours, or live crowd information.",
-    "If the user asks about a store, category, or facility that is not in the directory, say it is not listed in this sample mall and suggest the closest relevant listed option if one exists.",
-    "Give the floor, section, nearby landmark, and relevant stores when available. Keep the answer natural and under 90 words.",
-    "Clearly say this is a sample map if the user asks whether the location is real.",
-    "Sample directory: " + JSON.stringify(MALL_DIRECTORY)
-  ].join("\n");
-
-  try {
-    const upstream = await fetch("https://api.prod.adaptionlabs.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + apiKey,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: question }
-        ],
-        max_tokens: 220
-      })
-    });
-
-    const payload = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      console.error("Adaption request failed:", upstream.status, payload?.error?.message || "upstream error");
-      return res.status(502).json({ error: "The AI service could not answer right now. Check the Adaption model setting and API key." });
-    }
-
-    const answer = payload?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) {
-      return res.status(502).json({ error: "The AI service returned an empty answer. Please try again." });
-    }
-
-    const normalized = question.toLowerCase();
-    const matched = MALL_DIRECTORY.find((entry) =>
-      normalized.includes(entry.name.toLowerCase()) ||
-      entry.stores.some((store) => normalized.includes(store.toLowerCase())) ||
-      (entry.name === "Food Court" && /food|dining|restaurant|eat/.test(normalized)) ||
-      (entry.name === "Tech Hub" && /electronic|gadget|phone|laptop/.test(normalized)) ||
-      (entry.name === "Fashion Avenue" && /fashion|clothes|clothing|apparel/.test(normalized)) ||
-      (entry.name === "Main Entrance" && /entrance|customer desk|help desk|information desk/.test(normalized)) ||
-      (entry.name === "Central Atrium" && /atrium|grocery|groceries|daily needs/.test(normalized))
-    );
-
-    return res.status(200).json({
-      answer: answer.trim(),
-      location: matched?.name || null,
-      model
-    });
-  } catch (error) {
-    console.error("Mall assistant request failed:", error?.message || "unknown error");
-    return res.status(502).json({ error: "Could not reach the AI service. Please try again." });
-  }
+  const answer=payload?.choices?.[0]?.message?.content;
+  if(typeof answer!=="string"||!answer.trim()){console.error("Adaption returned no message",JSON.stringify(payload).slice(0,1000));return res.status(502).json({error:"Adaption returned an empty answer. Check the model and Vercel function logs."});}
+  return res.status(200).json({answer:answer.trim(),location:matched?.name||null,model});
+ }catch(error){
+  console.error("Mall assistant request failed",error?.name,error?.message);
+  return res.status(502).json({error:error?.name==="TimeoutError"?"Adaption took too long to respond. Please try again.":"Could not connect to Adaption. Check the Vercel function logs."});
+ }
 };

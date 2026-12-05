@@ -241,3 +241,7 @@ The standalone interactive prototype is available in [`showcase/`](showcase/READ
 
 ### AI mall wayfinding
 The shopper interface includes an AI mall guide that answers location questions using a clearly labelled sample Level 1 map and highlights the matching section. Configure `ADAPTION_API_KEY` as a Vercel server-side environment variable; the key is not exposed to the browser. See [`showcase/README.md`](showcase/README.md) for setup and limitations.
+
+
+### Shopper wayfinding and voice assistant
+The `showcase/` prototype includes an Adaption-powered mall guide with voice input and spoken replies, grounded in the supplied Quest third-floor map. See [`showcase/README.md`](showcase/README.md) for setup and browser support notes.
