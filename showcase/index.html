@@ -1,109 +1,82 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d18">
-  <meta name="description" content="SENTRIX helps shopping malls understand visitor flow, improve operations and create smoother shopping experiences with privacy-first retail intelligence.">
-  <title>SENTRIX — Smarter spaces. Better shopping.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18">
+<meta name="description" content="SENTRIX smart shopping and mall operations prototype."><title>SENTRIX | Smart shopping and mall intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="site-header">
-    <a class="brand" href="#home" aria-label="SENTRIX home"><span class="brand-mark"><i></i><i></i><i></i></span><span>SENTRIX</span></a>
-    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="#platform">Platform</a><a href="#experience">Experience</a><a href="#intelligence">Intelligence</a><a href="#privacy">Privacy</a>
-      <a class="nav-cta" href="#demo">Explore the platform <span>↗</span></a>
-    </nav>
-  </header>
+<body class="app-body">
+<div class="app-shell">
+<aside class="app-sidebar">
+<a class="app-brand" href="#" aria-label="SENTRIX home"><span class="brand-mark"><i></i><i></i><i></i></span><span>SENTRIX<small>SMART RETAIL PLATFORM</small></span></a>
+<div class="workspace-label">SHOPPING</div>
+<button class="side-link active" data-view="shop"><span>⌕</span> Smart shopping</button>
+<button class="side-link" data-view="basket"><span>▣</span> My basket <b id="basketBadge">0</b></button>
+<button class="side-link" data-view="explore"><span>⌖</span> Explore the mall</button>
+<div class="workspace-label side-gap">MALL OPERATIONS</div>
+<button class="side-link" data-view="overview"><span>▦</span> Operations overview</button>
+<button class="side-link" data-view="zones"><span>⌁</span> Zone intelligence</button>
+<button class="side-link" data-view="events"><span>◷</span> Activity log</button>
+<div class="sidebar-bottom"><div class="privacy-chip"><span>◈</span><div><b>Privacy-first design</b><small>No facial recognition or identity tracking</small></div></div><div class="prototype-state"><i></i> PROTOTYPE WORKSPACE</div></div>
+</aside>
+<main class="app-main">
+<header class="app-topbar"><div class="mobile-brand">SENTRIX</div><div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumbName">Smart shopping</b></div><div class="top-actions"><span class="demo-tag">DEMO MALL</span><button class="avatar-button" title="Demo profile">AM</button></div></header>
+<div class="app-content">
+<section class="view active" id="view-shop">
+<div class="view-heading"><div><div class="eyebrow">SHOPPER EXPERIENCE / 01</div><h1>Shopping, made simpler.</h1><p>Scan products, compare your basket and keep track of your estimated spend.</p></div><div class="mall-select">⌖ <span>Sentrix Central Mall</span> <b>⌄</b></div></div>
+<div class="shop-grid">
+<div class="shop-main">
+<article class="surface scanner-card"><div class="surface-heading"><div><span class="mini-kicker">PRODUCT SCANNER</span><h2>Scan an item</h2><p>Use your camera to scan a barcode, or enter it manually.</p></div><span class="scanner-symbol">▦</span></div>
+<div class="scanner-actions"><button class="action-primary" id="startScanner">▣ &nbsp; Open camera scanner</button><label class="action-secondary upload-label">↑ &nbsp; Scan from image<input id="barcodeImage" type="file" accept="image/*" capture="environment" hidden></label></div>
+<div class="camera-stage" id="cameraStage" hidden><video id="scannerVideo" autoplay muted playsinline></video><div class="scan-guide"><span></span></div><div class="camera-controls"><span id="scannerStatus">Point the camera at a product barcode</span><button id="stopScanner">Close camera</button></div></div>
+<div class="manual-scan"><label for="barcodeInput">Barcode number</label><div class="manual-row"><input id="barcodeInput" inputmode="numeric" placeholder="e.g. 8901030876025"><button class="action-primary" id="lookupBarcode">Look up item</button></div></div>
+<div class="scan-status" id="scanStatus" role="status">Ready to scan. Product lookup uses the Open Food Facts catalogue where available.</div>
+</article>
+<article class="surface catalog-card"><div class="surface-heading"><div><span class="mini-kicker">QUICK ADD</span><h2>Popular demo products</h2><p>Try the basket workflow with sample products and editable estimated prices.</p></div></div><div class="catalog-grid" id="catalogGrid"></div></article>
+</div>
+<aside class="shop-aside"><article class="surface basket-preview"><div class="basket-title"><div><span class="mini-kicker">YOUR SHOPPING</span><h2>Basket summary</h2></div><span class="basket-count" id="basketCount">0 items</span></div><div id="basketPreview" class="basket-preview-list"><div class="empty-basket">Your basket is empty.<br>Scan or add a product to begin.</div></div><div class="basket-total"><span>Estimated total</span><strong id="basketTotal">₹0.00</strong></div><p class="estimate-note">Prices are estimates. Confirm the shelf price at the store.</p><button class="action-primary full-width" data-go="basket">Review basket <span>→</span></button></article>
+<article class="surface help-card"><span class="help-icon">ⓘ</span><div><b>How product scanning works</b><p>Scan a barcode to retrieve available product details. Price estimates come from the demo catalogue or can be edited by you.</p></div></article></aside>
+</div>
+</section>
 
-  <main id="home">
-    <section class="hero section-wrap">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> RETAIL INTELLIGENCE, REIMAGINED</div>
-        <h1>Smarter spaces.<br><span>Better shopping.</span></h1>
-        <p class="hero-lede">A clearer view of how your mall works. SENTRIX turns anonymous visitor activity into useful insights that help operators run better spaces and make every visit feel easier.</p>
-        <div class="hero-actions"><a class="button button-primary" href="#platform">Explore SENTRIX <span>↗</span></a><a class="text-link" href="#dashboard">See the dashboard <span>↓</span></a></div>
-        <div class="hero-proof"><div class="proof-avatars"><span>R</span><span>O</span><span>M</span></div><p>Built for the people who run<br><strong>and experience</strong> retail spaces.</p></div>
-      </div>
-      <div class="hero-visual">
-        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-        <div class="mall-map-card">
-          <div class="map-card-top"><div><span class="tiny-label">MALL OVERVIEW</span><strong>Visitor activity</strong></div><span class="live-pill"><i></i> DEMO VIEW</span></div>
-          <div class="mall-map">
-            <div class="map-grid"></div><div class="zone zone-a"><span>ATRIUM</span><b>Moderate</b></div><div class="zone zone-b"><span>FOOD COURT</span><b>Busy</b></div><div class="zone zone-c"><span>FASHION</span><b>Quiet</b></div><div class="zone zone-d"><span>ENTRANCE</span><b>Steady</b></div>
-            <div class="map-route"></div><span class="map-pin pin-one"></span><span class="map-pin pin-two"></span><span class="map-pin pin-three"></span>
-          </div>
-          <div class="map-legend"><span><i class="legend-dot dot-low"></i>Low activity</span><span><i class="legend-dot dot-mid"></i>Moderate</span><span><i class="legend-dot dot-high"></i>High activity</span></div>
-        </div>
-        <div class="floating-stat stat-top"><span class="stat-icon">↗</span><div><small>VISITOR FLOW</small><strong>At a glance</strong><em>Understand movement patterns</em></div></div>
-        <div class="floating-stat stat-bottom"><span class="stat-icon blue">⌁</span><div><small>SPACE INTELLIGENCE</small><strong>Make informed decisions</strong><em>From footfall to floor planning</em></div></div>
-      </div>
-      <div class="hero-bottom-note"><span>01 / A NEW VIEW OF RETAIL</span><span>INSIGHTS THAT MOVE BUSINESS FORWARD</span></div>
-    </section>
+<section class="view" id="view-basket">
+<div class="view-heading"><div><div class="eyebrow">SHOPPER EXPERIENCE / 02</div><h1>Your shopping basket</h1><p>Review every item, adjust quantities and update estimated prices.</p></div><button class="action-secondary" data-go="shop">＋ Add more items</button></div>
+<div class="basket-layout"><div class="surface basket-table-card"><div class="surface-heading"><div><span class="mini-kicker">ITEM DETAILS</span><h2>Items in your basket</h2></div><button class="text-button" id="clearBasket">Clear basket</button></div><div id="basketItems"><div class="empty-basket">Your basket is empty. Add a product from Smart shopping.</div></div></div>
+<aside class="surface checkout-card"><span class="mini-kicker">COST ESTIMATE</span><h2>Order summary</h2><div class="summary-line"><span>Items</span><b id="summaryQty">0</b></div><div class="summary-line"><span>Subtotal</span><b id="summarySubtotal">₹0.00</b></div><div class="summary-line"><span>Taxes</span><b>Not included</b></div><div class="summary-total"><span>Estimated total</span><strong id="summaryTotal">₹0.00</strong></div><p>Final prices, offers and taxes are set by the retailer. This prototype does not process payments.</p><button class="action-primary full-width" id="exportBasket">Download basket (CSV)</button></aside></div>
+</section>
 
-    <section class="ticker" aria-label="Platform capabilities"><div class="ticker-track"><span>FOOTFALL ANALYTICS</span><b>✳</b><span>VISITOR FLOW</span><b>✳</b><span>SPACE INTELLIGENCE</span><b>✳</b><span>SHOPPER EXPERIENCE</span><b>✳</b><span>PRIVACY-FIRST AI</span><b>✳</b><span>FOOTFALL ANALYTICS</span><b>✳</b><span>VISITOR FLOW</span></div></section>
+<section class="view" id="view-explore">
+<div class="view-heading"><div><div class="eyebrow">SHOPPER EXPERIENCE / 03</div><h1>Find your way around.</h1><p>Explore stores, browse categories and view illustrative crowd levels.</p></div><span class="demo-tag">ILLUSTRATIVE MALL MAP</span></div>
+<div class="explore-layout"><article class="surface mall-map-card"><div class="surface-heading"><div><span class="mini-kicker">LEVEL 1</span><h2>Explore the floor</h2><p>Select a zone to view its stores and sample activity level.</p></div><span class="map-key"><i class="low"></i> Quiet <i class="medium"></i> Moderate <i class="high"></i> Busy</span></div>
+<div class="interactive-map" id="interactiveMap"><div class="map-corridor"></div><button class="map-zone zone-food" data-zone="Food Court"><b>Food court</b><small>Dining</small></button><button class="map-zone zone-fashion" data-zone="Fashion Avenue"><b>Fashion</b><small>Clothing</small></button><button class="map-zone zone-tech" data-zone="Tech Hub"><b>Tech hub</b><small>Electronics</small></button><button class="map-zone zone-atrium" data-zone="Central Atrium"><b>Central atrium</b><small>Events</small></button><button class="map-zone zone-entry" data-zone="Main Entrance"><b>Main entrance</b><small>Entry</small></button><span class="you-are-here">YOU ARE HERE</span></div><div class="map-disclaimer">Map layout and crowd levels are sample data for this prototype, not a live mall feed.</div></article>
+<aside class="surface directory-card"><span class="mini-kicker">MALL DIRECTORY</span><h2>Find a store</h2><input id="storeSearch" class="search-input" placeholder="Search stores or categories"><div id="storeDirectory" class="store-directory"></div><div class="selected-zone" id="selectedZone"><span class="mini-kicker">SELECTED AREA</span><h3>Central Atrium</h3><p>Choose a zone on the map to see its stores and activity level.</p></div></aside></div>
+</section>
 
-    <section class="intro section-wrap" id="platform">
-      <div class="section-kicker">01 — THE PLATFORM</div>
-      <div class="intro-grid"><h2>Every square foot<br>has a story.</h2><div><p class="section-lede">Retail spaces are constantly changing. SENTRIX helps mall teams understand the patterns behind that activity, so they can make decisions with more context and less guesswork.</p><p class="muted">From busy entrances to underused zones, bring the bigger picture into focus with one clear view of your space.</p></div></div>
-      <div class="feature-grid">
-        <article class="feature-card feature-large"><div class="feature-number">01</div><div class="feature-art flow-art"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><h3>Understand visitor flow</h3><p>See how activity moves through entrances and mall zones, and spot patterns across the day.</p><a href="#intelligence" class="card-link">Explore analytics <span>↗</span></a></article>
-        <article class="feature-card"><div class="feature-number">02</div><div class="feature-art bars-art"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Make space work harder</h3><p>Understand which areas attract attention and where operations may need a closer look.</p><a href="#intelligence" class="card-link">Explore insights <span>↗</span></a></article>
-        <article class="feature-card"><div class="feature-number">03</div><div class="feature-art compass-art">✳<span>+</span></div><h3>Improve the visit</h3><p>Build towards easier store discovery, clearer navigation and a more comfortable mall experience.</p><a href="#experience" class="card-link">Explore experience <span>↗</span></a></article>
-      </div>
-    </section>
+<section class="view" id="view-overview">
+<div class="view-heading"><div><div class="eyebrow">MALL OPERATIONS / 01</div><h1>Operations overview</h1><p>A prototype view of footfall, entrances and visitor activity across the mall.</p></div><button class="action-secondary" id="simulateFootfall">＋ Simulate visitor event</button></div>
+<div class="notice-bar"><span>i</span> Sample operational data is used until authorised camera feeds and the event API are connected.</div>
+<div class="ops-metrics"><article class="surface metric-card"><span>VISITS TODAY</span><strong id="visitsMetric">1,284</strong><small>Sample activity</small></article><article class="surface metric-card"><span>ENTRIES</span><strong id="entriesMetric">672</strong><small>Sample activity</small></article><article class="surface metric-card"><span>EXITS</span><strong id="exitsMetric">612</strong><small>Sample activity</small></article><article class="surface metric-card"><span>BUSIEST ZONE</span><strong id="busyMetric">Food court</strong><small>Based on sample levels</small></article></div>
+<div class="ops-grid"><article class="surface ops-chart"><div class="surface-heading"><div><span class="mini-kicker">FOOTFALL PATTERN</span><h2>Activity through the day</h2></div><span class="demo-tag">SAMPLE DATA</span></div><div class="bar-chart" id="footfallChart"></div></article><article class="surface ops-zones"><div class="surface-heading"><div><span class="mini-kicker">LIVE-STYLE OVERVIEW</span><h2>Zone activity</h2></div><button class="text-button" data-go="zones">View all</button></div><div id="overviewZones"></div></article></div>
+<div class="surface event-mini"><div class="surface-heading"><div><span class="mini-kicker">RECENT ACTIVITY</span><h2>Latest events</h2></div><button class="text-button" data-go="events">Open activity log →</button></div><div id="recentEvents"></div></div>
+</section>
 
-    <section class="dashboard-section" id="dashboard">
-      <div class="section-wrap dashboard-wrap">
-        <div class="dashboard-heading"><div><div class="section-kicker">02 — THE CONTROL ROOM</div><h2>See the bigger picture.<br><span>Act with clarity.</span></h2></div><p>A product preview of how mall teams could explore visitor activity, compare zones and follow operational patterns from one place.</p></div>
-        <div class="dashboard-window">
-          <div class="dash-topbar"><div class="dash-brand"><span class="mini-mark">S</span> SENTRIX <span class="dash-divider">/</span> OVERVIEW</div><div class="dash-top-right"><span class="demo-label"><i></i> SAMPLE DATA</span><span class="dash-avatar">AM</span></div></div>
-          <div class="dash-body">
-            <aside class="dash-sidebar"><span class="side-active">▦ <small>Overview</small></span><span>⌁ <small>Visitor flow</small></span><span>▤ <small>Zone insights</small></span><span>◷ <small>Event log</small></span><div class="side-bottom">◉ <small>Privacy settings</small></div></aside>
-            <div class="dash-content">
-              <div class="dash-title-row"><div><small>MONDAY, SAMPLE REPORT</small><h3>Mall overview</h3></div><button class="period-button" id="periodButton">Today <span>⌄</span></button></div>
-              <div class="metric-grid">
-                <div class="metric"><small>DEMO ENTRIES</small><strong id="entriesValue">1,284</strong><span class="metric-note positive">Illustrative activity</span></div>
-                <div class="metric"><small>DEMO EXITS</small><strong id="exitsValue">1,106</strong><span class="metric-note">Illustrative activity</span></div>
-                <div class="metric"><small>BUSIEST ZONE</small><strong id="zoneValue">Food court</strong><span class="metric-note">Sample zone insight</span></div>
-                <div class="metric"><small>ACTIVITY STATUS</small><strong class="status-text">Moderate</strong><span class="metric-note">Example classification</span></div>
-              </div>
-              <div class="dash-panels">
-                <div class="chart-panel"><div class="panel-heading"><div><small>VISITOR ACTIVITY</small><strong>Activity across the day</strong></div><span class="chart-key"><i></i> Sample entries</span></div><div class="chart-area"><div class="chart-y"><span>300</span><span>200</span><span>100</span><span>0</span></div><svg viewBox="0 0 600 190" preserveAspectRatio="none" role="img" aria-label="Illustrative visitor activity line chart"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#56d6c3" stop-opacity=".24"/><stop offset="1" stop-color="#56d6c3" stop-opacity="0"/></linearGradient></defs><path class="chart-fill" d="M0 150 C35 145 45 125 80 130 S130 112 160 118 S205 72 240 95 S290 100 320 70 S370 85 400 55 S455 75 480 42 S550 55 600 18 L600 190 L0 190Z"/><path class="chart-line" d="M0 150 C35 145 45 125 80 130 S130 112 160 118 S205 72 240 95 S290 100 320 70 S370 85 400 55 S455 75 480 42 S550 55 600 18"/></svg></div><div class="chart-x"><span>9 AM</span><span>11 AM</span><span>1 PM</span><span>3 PM</span><span>5 PM</span><span>7 PM</span><span>9 PM</span></div></div>
-                <div class="zones-panel"><div class="panel-heading"><div><small>ZONE ACTIVITY</small><strong>Activity by area</strong></div><span class="more-dots">•••</span></div><div class="zone-row"><div class="zone-name"><span class="zone-square square-one"></span>Food court</div><div class="zone-bar"><i style="width:86%"></i></div><b>High</b></div><div class="zone-row"><div class="zone-name"><span class="zone-square square-two"></span>Atrium</div><div class="zone-bar"><i style="width:64%"></i></div><b>Med</b></div><div class="zone-row"><div class="zone-name"><span class="zone-square square-three"></span>Fashion</div><div class="zone-bar"><i style="width:39%"></i></div><b>Low</b></div><div class="zone-row"><div class="zone-name"><span class="zone-square square-four"></span>Entrance</div><div class="zone-bar"><i style="width:72%"></i></div><b>Med</b></div></div>
-              </div>
-              <div class="dash-footnote">Illustrative interface with sample values. Not connected to live mall cameras or production analytics.</div>
-            </div>
-          </div>
-        </div>
-        <div class="dashboard-caption"><span>PRODUCT PREVIEW / 01</span><span>DESIGNED FOR CLEARER DECISIONS</span></div>
-      </div>
-    </section>
+<section class="view" id="view-zones">
+<div class="view-heading"><div><div class="eyebrow">MALL OPERATIONS / 02</div><h1>Zone intelligence</h1><p>Review sample occupancy levels and compare areas across the mall.</p></div><span class="demo-tag">DEMO ZONE DATA</span></div>
+<div class="zone-cards" id="zoneCards"></div>
+<div class="surface zone-insight"><span class="mini-kicker">OPERATIONAL CONTEXT</span><h2>Turn movement into better decisions.</h2><p>Zone-level trends can help mall teams plan staffing, review signage, organise events and identify areas that may need attention. Connect authorised camera feeds and validated detection models before treating these numbers as operational measurements.</p></div>
+</section>
 
-    <section class="experience-section section-wrap" id="experience">
-      <div class="section-kicker">03 — TWO SIDES, ONE BETTER EXPERIENCE</div>
-      <div class="experience-heading"><h2>Better for the people<br><span>behind every visit.</span></h2><p>A mall is more than a collection of stores. It is a space people need to navigate and a business teams need to manage.</p></div>
-      <div class="audience-grid">
-        <article class="audience-card shopper-card"><div class="audience-top"><span>FOR SHOPPERS</span><span class="audience-icon">↗</span></div><div class="route-illustration"><div class="route-line"></div><span class="route-dot dot-start"></span><span class="route-dot dot-end"></span><span class="store-pin">⌂</span><span class="route-tag">YOUR NEXT STOP</span></div><h3>Make every visit<br>feel a little easier.</h3><p>Build towards a more convenient shopping experience with store discovery, helpful navigation and better awareness of busy areas.</p><ul><li>Find stores and categories more easily</li><li>Explore mall spaces with clearer direction</li><li>Make informed choices around busy zones</li></ul><span class="roadmap-note">SHOPPER FEATURES / PRODUCT DIRECTION</span></article>
-        <article class="audience-card operator-card"><div class="audience-top"><span>FOR MALL OPERATORS</span><span class="audience-icon">⌁</span></div><div class="operator-illustration"><div class="op-col col-a"></div><div class="op-col col-b"></div><div class="op-col col-c"></div><div class="op-col col-d"></div><div class="op-line"></div></div><h3>Run your space<br>with more context.</h3><p>Turn visitor activity into a clearer operational picture, helping teams understand how the mall is being used.</p><ul><li>Review footfall and movement patterns</li><li>Identify busy and underused areas</li><li>Support staffing and space-planning decisions</li></ul><span class="roadmap-note">MALL ANALYTICS / CORE PRODUCT DIRECTION</span></article>
-      </div>
-    </section>
-
-    <section class="intelligence-section" id="intelligence">
-      <div class="section-wrap intelligence-wrap"><div class="section-kicker">04 — FROM ACTIVITY TO ACTION</div><div class="intelligence-grid"><h2>Data is useful.<br><span>Understanding is powerful.</span></h2><div><p class="section-lede">SENTRIX is being designed to help teams move from scattered observations to a more useful understanding of their retail environment.</p><a class="button button-outline" href="#demo">See what SENTRIX can do <span>↗</span></a></div></div><div class="steps"><div class="step"><span>01</span><div class="step-icon">◉</div><h3>Observe</h3><p>Use authorised visual inputs to understand activity in selected areas.</p></div><div class="step"><span>02</span><div class="step-icon">⌁</div><h3>Understand</h3><p>Organise anonymous activity into footfall and zone-level patterns.</p></div><div class="step"><span>03</span><div class="step-icon">↗</div><h3>Improve</h3><p>Give mall teams context to review operations and improve the visitor experience.</p></div></div></div>
-    </section>
-
-    <section class="privacy-section section-wrap" id="privacy"><div class="privacy-visual"><div class="privacy-ring ring-one"></div><div class="privacy-ring ring-two"></div><div class="privacy-core">◈</div><span class="privacy-chip chip-a">ANONYMOUS ACTIVITY</span><span class="privacy-chip chip-b">NO FACE RECOGNITION</span><span class="privacy-chip chip-c">PRIVACY BY DESIGN</span></div><div class="privacy-copy"><div class="section-kicker">05 — BUILT WITH PRIVACY IN MIND</div><h2>Understand movement.<br><span>Not identity.</span></h2><p class="section-lede">Retail intelligence should help improve a space without needing to identify the people in it. SENTRIX is designed around anonymous activity insights, not personal identity tracking.</p><div class="privacy-points"><div><b>01</b><span><strong>No facial recognition</strong><small>The product does not aim to identify visitors by their faces.</small></span></div><div><b>02</b><span><strong>Anonymous activity insights</strong><small>Focus on patterns across spaces, not individual identities.</small></span></div><div><b>03</b><span><strong>Responsible deployment</strong><small>Real-world use must include clear notices, permissions and appropriate data controls.</small></span></div></div></div></section>
-
-    <section class="cta-section section-wrap" id="demo"><div class="cta-panel"><div class="cta-orb"></div><div class="section-kicker">THE NEXT GENERATION OF RETAIL SPACES</div><h2>Let's make every<br>mall work smarter.</h2><p>Explore the SENTRIX prototype and see how retail intelligence can support better-managed spaces and smoother shopping experiences.</p><a class="button button-primary" href="https://github.com/anikm112128-stack/SENTRIX" target="_blank" rel="noreferrer">Explore the project on GitHub <span>↗</span></a><span class="cta-foot">SENTRIX / SMART RETAIL INTELLIGENCE</span></div></section>
-  </main>
-  <footer class="site-footer"><a class="brand" href="#home"><span class="brand-mark"><i></i><i></i><i></i></span><span>SENTRIX</span></a><span>Smarter spaces. Better shopping.</span><span>© <span id="year"></span> SENTRIX. Prototype showcase.</span></footer>
-  <script src="./script.js"></script>
-</body>
-</html>
+<section class="view" id="view-events">
+<div class="view-heading"><div><div class="eyebrow">MALL OPERATIONS / 03</div><h1>Activity log</h1><p>Review and export the visitor events recorded in this browser prototype.</p></div><button class="action-primary" id="exportEvents">↓ Export report</button></div>
+<div class="surface event-log-card"><div class="event-filters"><input id="eventSearch" class="search-input" placeholder="Search event, zone or source"><select id="eventFilter"><option value="ALL">All events</option><option value="ENTRY">Entries</option><option value="EXIT">Exits</option></select></div><div id="eventTable"></div></div>
+</section>
+</div>
+<footer class="app-footer"><span>SENTRIX · SMARTER SPACES, BETTER SHOPPING</span><span>Prototype only · Prices and mall activity are estimates/sample data</span></footer>
+</main>
+</div>
+<div class="modal-backdrop" id="productModal" hidden><section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeProductModal" aria-label="Close">×</button><div id="productModalBody"></div></section></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="./script.js"></script>
+</body></html>
