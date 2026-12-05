@@ -205,3 +205,7 @@ This repository is not ready for production camera deployment. Before a real pil
 8. Decide how line-crossing state should be shared if the vision API runs with multiple workers or instances.
 
 A visible item is only an observation. It does not establish who owns it or what a closed bag contains. SENTRIX does not include facial recognition, identity matching, or cross-camera person re-identification.
+
+## Interactive shopper and mall prototype
+
+The standalone interactive prototype is available in [`showcase/`](showcase/README.md). It includes barcode-based product lookup, an editable shopping basket with estimated item prices and CSV export, a sample mall directory and floor map, plus mall operations views for footfall, zone activity and event history. See the showcase README for local setup, deployment settings and important integration limits. The showcase uses browser-local demo data and does not connect to live mall cameras, retailer pricing feeds or checkout systems.
