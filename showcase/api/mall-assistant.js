@@ -19,6 +19,8 @@ const MALL_DIRECTORY=[
 {name:"Level 3 Car Parking",category:"parking",location:"Across the upper section of the map, above the stores."},
 {name:"Lift and escalator areas",category:"facilities",location:"Circular lift or escalator areas near the left-centre and right-centre."}
 ];
+const MALL_DIRECTORY_ADDITIONS=[{"name":"Sunday Days Co","category":"eyewear and watches","location":"Upper shop row, between the Lifestyle Store and Samsung."},{"name":"Jamerson","category":"travel and leisure","location":"Upper shop row, just right of the restroom area."},{"name":"Coffee shop","category":"coffee","location":"Upper middle shop row near the parking access."},{"name":"W","category":"women's fashion","location":"Lower-left shop row, just right of the red footwear section."},{"name":"Biba","category":"women's ethnic wear","location":"Lower-left to middle shop row, beside Da Milano."},{"name":"Da Milano","category":"handbags and accessories","location":"Lower shop row, left of Little Shop."},{"name":"Tommy Hilfiger Kids","category":"kids fashion","location":"Lower middle shop row, just right of Little Shop."},{"name":"US Polo Kids","category":"kids fashion","location":"Lower middle shop row, right of Little Tags Luxury."},{"name":"Adidas Kids","category":"kids fashion and sportswear","location":"Lower middle shop row, right of US Polo Kids."},{"name":"Coffee / food outlets","category":"food and beverage","location":"Small units along the upper shop row; exact tenant names are not fully legible on this sample map."},{"name":"Exit and fire safety points","category":"safety facilities","location":"Marked on the upper row near the restrooms and parking access."}];
+MALL_DIRECTORY.push(...MALL_DIRECTORY_ADDITIONS);
 const KEYWORDS=[
 ["OnePlus",/one\s*plus|phone|mobile|smartphone/],["Samsung",/samsung|electronics|electronic|laptop|gadget/],
 ["GKB Opticals",/gkb|optical|glasses|spectacles|eyewear/],["Hamleys",/hamleys|toy|toys/],
@@ -78,7 +80,10 @@ module.exports=async function handler(req,res){
   // A directory-grounded fallback keeps basic wayfinding useful if a model
   // returns no displayable text. Never invent a location absent from the map.
   let source="adaption";
-  if(!answer && matched){
+  if(!answer && mode==="general"){
+    answer=language==="hi"?"मैं अभी इसका जवाब तैयार नहीं कर पाया। कृपया सवाल को थोड़ा अलग तरीके से पूछें।":language==="bn"?"আমি এখনই উত্তর তৈরি করতে পারিনি। অনুগ্রহ করে প্রশ্নটি অন্যভাবে করুন।":"I could not prepare an answer just now. Please try rephrasing your question.";
+    source="empty-response-fallback";
+  } else if(!answer && matched){
     answer=matched.name+" is on the third floor. "+matched.location+" This is an approximate position based on the supplied sample map.";
     source="sample-directory-fallback";
     console.warn("Adaption returned no displayable text; used sample directory fallback.",{model,finishReason:payload?.choices?.[0]?.finish_reason,hasReasoning:!!message.reasoning_content});
