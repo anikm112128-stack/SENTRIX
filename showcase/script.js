@@ -390,3 +390,27 @@ $("#simulateFootfall").addEventListener("click",()=>{const zone=zones[Math.floor
 $("#exportEvents").addEventListener("click",()=>downloadCsv("sentrix-mall-activity.csv",[["Event ID","Type","Zone","Source","Time"],...activity.map(e=>[e.id,e.type,e.zone,e.source,e.time])]));
 
 renderCatalog();renderBasket();renderStores();renderOperations();selectZone("Central Atrium");
+
+/* Progressive enhancement for gentle scroll reveals. */
+function setupScrollReveal(){
+ const targets=$$(".view-heading,.surface,.notice-bar,.ops-metrics,.ops-grid,.zone-cards,.app-footer");
+ targets.forEach((element,index)=>{
+  if(element.classList.contains("scroll-reveal"))return;
+  element.classList.add("scroll-reveal");
+  element.style.transitionDelay=(Math.min(index%4,3)*65)+"ms";
+ });
+ if(!("IntersectionObserver" in window)){
+  targets.forEach(element=>element.classList.add("is-visible"));
+  return;
+ }
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){
+    entry.target.classList.add("is-visible");
+    observer.unobserve(entry.target);
+   }
+  });
+ },{threshold:.08,rootMargin:"0px 0px -35px 0px"});
+ targets.forEach(element=>observer.observe(element));
+}
+setupScrollReveal();
