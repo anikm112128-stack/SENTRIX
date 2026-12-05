@@ -88,3 +88,17 @@ The Mall Assistant has two modes in the same chat:
 Choose **English, Hindi or Bengali** before typing or using the microphone. Voice recognition and spoken replies use the browser/device speech services; language availability and voice quality depend on the browser and installed voices. If browser speech recognition does not support the selected language, typing remains available.
 
 The Adaption function receives `question`, `mode` and `language`. It receives the map directory as part of the system prompt, so map answers are grounded in the textual directory rather than an image upload.
+
+
+## Additional product and barcode examples
+
+The showcase also includes dedicated scan-test artwork:
+
+| Asset | Purpose | Demo barcode |
+|---|---|---|
+| [Person holding pasta](./assets/person-holding-pasta.svg) | Product-in-hand scan example | `8901234567890` |
+| [Person holding shampoo](./assets/person-holding-shampoo.svg) | Product-in-hand scan example | `8901234567807` |
+| [Pasta barcode close-up](./assets/barcode-pasta.svg) | Barcode-only scan test | `8901234567890` |
+| [Shampoo barcode close-up](./assets/barcode-shampoo.svg) | Barcode-only scan test | `8901234567807` |
+
+The product-in-hand files are illustrative SVG mockups, not photographs of retail products. The barcode graphics encode the sample EAN-13 values above. Use the matching **Try this barcode** button for a reliable basket demo; camera scanning depends on browser support, lighting and focus.
