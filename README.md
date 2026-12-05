@@ -53,6 +53,10 @@ The project is still a prototype. It does not connect to real cameras, provide l
 - Without model weights, `/detect` responds in demo mode with an empty detections list.
 - The line-crossing cache is held in the Python process memory. It is bounded, but it is not shared across multiple workers and resets when the service restarts.
 
+## Barcode test images
+
+The shopper showcase includes two sample product illustrations with visible EAN-13 barcodes. Open the [cereal example](showcase/assets/demo-cereal-barcode.svg) or [shampoo example](showcase/assets/demo-shampoo-barcode.svg), then use the matching **Try this barcode** button in the showcase.
+
 ## Technology
 
 | Area | Tools |
