@@ -330,7 +330,19 @@ async function askMallAssistant(question){
 }
 $("#assistantForm").addEventListener("submit",event=>{event.preventDefault();askMallAssistant($("#assistantInput").value)});
 $("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
-$("[data-demo-barcode]").forEach(button=>button.addEventListener("click",()=>{showView("shop");$("#barcodeInput").value=button.dataset.demoBarcode;lookupBarcode(button.dataset.demoBarcode)}));
+// Demo barcode cards add their matching sample item directly. A delegated
+// listener also keeps this working if the cards are re-rendered later.
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-demo-barcode]");
+ if(!button)return;
+ const barcode=button.getAttribute("data-demo-barcode");
+ const product=sampleProducts.find(item=>item.barcode===barcode);
+ if(!product){toast("That sample barcode is not in the demo catalogue.");return;}
+ const input=$("#barcodeInput"),status=$("#scanStatus");
+ if(input)input.value=barcode;
+ if(status)status.textContent="Sample catalogue match found.";
+ addProduct(product);
+});
 drawMapMarkers("questMapMarkers");drawMapMarkers("assistantMapMarkers");setupAssistantVoice();
 $("#storeSearch").addEventListener("input",event=>renderStores(event.target.value));
 function renderStores(query=""){
