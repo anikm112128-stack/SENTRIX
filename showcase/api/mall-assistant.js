@@ -45,9 +45,16 @@ module.exports=async function handler(req,res){
  const language=["en","hi","bn"].includes(req.body?.language)?req.body.language:"en";
  if(!question||question.length>240)return res.status(400).json({error:"Enter a question of up to 240 characters."});
  const model=process.env.ADAPTION_MODEL||"glm-5.2",matched=findLocation(question);
+ const languageName={en:"English",hi:"Hindi",bn:"Bengali"}[language];
+ const languageRules={
+  en:"Write the entire answer in English.",
+  hi:"आपको पूरा उत्तर केवल स्वाभाविक हिंदी में देना है। देवनागरी लिपि का उपयोग करें। अंग्रेज़ी में उत्तर न दें। केवल दुकानों और ब्रांड के आधिकारिक नाम अंग्रेज़ी में रख सकते हैं।",
+  bn:"আপনাকে সম্পূর্ণ উত্তর স্বাভাবিক বাংলায় দিতে হবে। বাংলা লিপি ব্যবহার করুন। ইংরেজিতে উত্তর দেবেন না। শুধু দোকান ও ব্র্যান্ডের আসল নাম ইংরেজিতে রাখতে পারেন।"
+ };
  const systemPrompt=[
   "You are SENTRIX, a concise, helpful shopping and mall assistant.",
-  "Reply in the language selected by the user: "+({en:"English",hi:"Hindi",bn:"Bengali"}[language])+". Use natural everyday language and retain store names as written on signs.",
+  "MANDATORY RESPONSE LANGUAGE: "+languageName+". "+languageRules[language],
+  "Do not answer in English when Hindi or Bengali is selected. Do not transliterate Hindi or Bengali into Latin letters. Use the correct native script.",
   "The supplied Quest third-floor map is sample data. Its complete text directory is included below so you can answer map questions even though you cannot inspect the image itself.",
   "For mall guide mode, answer wayfinding questions only from this directory. Never invent a shop, floor, route, distance, entrance, opening hour or facility.",
   "For Ask SENTRIX mode, answer general shopping, product, basket and retail questions helpfully. Do not claim access to live prices, inventory, mall systems or current store information.",
@@ -58,7 +65,7 @@ module.exports=async function handler(req,res){
  try{
   const upstream=await fetch("https://api.prod.adaptionlabs.ai/api/v1/chat/completions",{
    method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},
-   body:JSON.stringify({model,messages:[{role:"system",content:systemPrompt},{role:"user",content:question}],max_tokens:300,temperature:0.2}),
+   body:JSON.stringify({model,messages:[{role:"system",content:systemPrompt},{role:"user",content:language==="hi"?"कृपया इस प्रश्न का उत्तर केवल हिंदी में दें: "+question:language==="bn"?"অনুগ্রহ করে এই প্রশ্নের উত্তর শুধুমাত্র বাংলায় দিন: "+question:question}],max_tokens:350,temperature:0.2}),
    signal:AbortSignal.timeout(18000)
   });
   const payload=await upstream.json().catch(()=>({}));
@@ -84,11 +91,20 @@ module.exports=async function handler(req,res){
     answer=language==="hi"?"मैं अभी इसका जवाब तैयार नहीं कर पाया। कृपया सवाल को थोड़ा अलग तरीके से पूछें।":language==="bn"?"আমি এখনই উত্তর তৈরি করতে পারিনি। অনুগ্রহ করে প্রশ্নটি অন্যভাবে করুন।":"I could not prepare an answer just now. Please try rephrasing your question.";
     source="empty-response-fallback";
   } else if(!answer && matched){
-    answer=matched.name+" is on the third floor. "+matched.location+" This is an approximate position based on the supplied sample map.";
+    const placeText=language==="hi"
+      ?"तीसरी मंज़िल पर "+matched.name+" है। "+matched.location+" यह दिए गए नमूना नक्शे के आधार पर अनुमानित स्थान है।"
+      :language==="bn"
+      ?" "+matched.name+" তৃতীয় তলায় অবস্থিত। "+matched.location+" এটি দেওয়া নমুনা মানচিত্রের ভিত্তিতে আনুমানিক অবস্থান।"
+      :matched.name+" is on the third floor. "+matched.location+" This is an approximate position based on the supplied sample map.";
+    answer=placeText;
     source="sample-directory-fallback";
     console.warn("Adaption returned no displayable text; used sample directory fallback.",{model,finishReason:payload?.choices?.[0]?.finish_reason,hasReasoning:!!message.reasoning_content});
   } else if(!answer) {
-    answer="I couldn't identify that place on the supplied third-floor map. Try asking for Hamleys, OnePlus, Samsung, the restrooms, lifts or escalators, or Level 3 car parking.";
+    answer=language==="hi"
+      ?"मुझे यह जगह दिए गए तीसरी मंज़िल के नक्शे पर नहीं मिली। Hamleys, OnePlus, Samsung, शौचालय, लिफ्ट या पार्किंग के बारे में पूछें।"
+      :language==="bn"
+      ?"দেওয়া তৃতীয় তলার নমুনা মানচিত্রে জায়গাটি খুঁজে পাইনি। Hamleys, OnePlus, Samsung, শৌচাগার, লিফট বা পার্কিং সম্পর্কে জিজ্ঞাসা করুন।"
+      :"I couldn't identify that place on the supplied third-floor map. Try asking for Hamleys, OnePlus, Samsung, the restrooms, lifts or escalators, or Level 3 car parking.";
     source="sample-directory-fallback";
     console.warn("Adaption returned no displayable text and no directory match.",{model,finishReason:payload?.choices?.[0]?.finish_reason,hasReasoning:!!message.reasoning_content});
   }
