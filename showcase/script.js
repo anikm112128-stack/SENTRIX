@@ -39,9 +39,24 @@ let activity = loadJson(EVENT_KEY, null) || makeSampleEvents();
 let mediaStream = null;
 let scanLoop = null;
 let barcodeDetector = null;
+let assistantSpeakEnabled = true;
+let assistantRecognition = null;
 
+// Register sample barcode actions near the top of the script so a later
+// optional feature cannot prevent the core demo buttons from working.
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-demo-barcode]");
+ if(!button)return;
+ const barcode=button.getAttribute("data-demo-barcode");
+ const product=sampleProducts.find(item=>item.barcode===barcode);
+ if(!product){toast("That sample barcode is not in the demo catalogue.");return;}
+ const input=$("#barcodeInput"),status=$("#scanStatus");
+ if(input)input.value=barcode;
+ if(status)status.textContent="Sample catalogue match found.";
+ addProduct(product);
+});
 function loadJson(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
-function saveBasket(){localStorage.setItem(STORE_KEY,JSON.stringify(basket));renderBasket()}
+function saveBasket(){try{localStorage.setItem(STORE_KEY,JSON.stringify(basket))}catch(error){console.warn("Basket could not be saved in local storage",error)}renderBasket()}
 function saveEvents(){localStorage.setItem(EVENT_KEY,JSON.stringify(activity))}
 function makeSampleEvents(){
  const now=Date.now();
@@ -223,9 +238,6 @@ function localLocationMatch(question){
  const q=question.toLowerCase();
  return assistantLocations.find(item=>item.keywords.some(word=>q.includes(word)));
 }
-let assistantSpeakEnabled=true;
-let assistantRecognition=null;
-
 // Keep speech recognition close to the original working implementation.
 // The selected language is applied immediately before start(), not while a
 // recognition session may still be active.
@@ -289,7 +301,7 @@ function setupAssistantVoice(){
   };
   state.textContent=errors[event.error]||("Voice input error: "+event.error);
  };
- assistantRecognition.onend=()=>mic.classList.remove("recording");
+ assistantRecognition.onend=()=>{mic.classList.remove("recording");mic.disabled=false;};
 
  // Language changes only update the selector. The recognition language is
  // applied on the next tap, matching the simple original start flow.
@@ -297,14 +309,34 @@ function setupAssistantVoice(){
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   state.textContent="Voice language set to "+$("#assistantLanguage").selectedOptions[0].textContent+".";
  });
- mic.addEventListener("click",()=>{
-  assistantRecognition.lang=voiceLocale();
+ mic.addEventListener("click",async()=>{
+  if(!window.isSecureContext){
+   state.textContent="Microphone access requires HTTPS. Open the deployed SENTRIX site over HTTPS.";
+   return;
+  }
+  if(!navigator.mediaDevices?.getUserMedia){
+   state.textContent="This browser cannot request microphone access. Try Chrome or type your question.";
+   return;
+  }
+  mic.disabled=true;
+  state.textContent="Requesting microphone access…";
+  let permissionStream;
   try{
+   permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
+   permissionStream.getTracks().forEach(track=>track.stop());
+   assistantRecognition.lang=voiceLocale();
    assistantRecognition.start();
   }catch(error){
-   state.textContent=error.name==="InvalidStateError"
-    ?"Voice recognition is already active. Wait a moment and try again."
-    :"Could not start voice input. Check microphone permission and try again.";
+   if(permissionStream)permissionStream.getTracks().forEach(track=>track.stop());
+   const messages={
+    NotAllowedError:"Microphone permission is blocked. Allow microphone access in the browser site settings, then reload SENTRIX.",
+    NotFoundError:"No microphone was found on this device.",
+    NotReadableError:"The microphone is busy in another app. Close that app and try again.",
+    SecurityError:"The browser blocked microphone access. Open SENTRIX over HTTPS and check site permissions.",
+    InvalidStateError:"Voice recognition is already active. Wait a moment and try again."
+   };
+   state.textContent=messages[error.name]||("Could not start voice input: "+error.message);
+   mic.disabled=false;
   }
  });
 }
@@ -330,19 +362,6 @@ async function askMallAssistant(question){
 }
 $("#assistantForm").addEventListener("submit",event=>{event.preventDefault();askMallAssistant($("#assistantInput").value)});
 $("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
-// Demo barcode cards add their matching sample item directly. A delegated
-// listener also keeps this working if the cards are re-rendered later.
-document.addEventListener("click",event=>{
- const button=event.target.closest("[data-demo-barcode]");
- if(!button)return;
- const barcode=button.getAttribute("data-demo-barcode");
- const product=sampleProducts.find(item=>item.barcode===barcode);
- if(!product){toast("That sample barcode is not in the demo catalogue.");return;}
- const input=$("#barcodeInput"),status=$("#scanStatus");
- if(input)input.value=barcode;
- if(status)status.textContent="Sample catalogue match found.";
- addProduct(product);
-});
 drawMapMarkers("questMapMarkers");drawMapMarkers("assistantMapMarkers");setupAssistantVoice();
 $("#storeSearch").addEventListener("input",event=>renderStores(event.target.value));
 function renderStores(query=""){
