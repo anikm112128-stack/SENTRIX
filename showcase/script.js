@@ -8,6 +8,8 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&
 const STORE_KEY = "sentrix-basket-v2";
 const EVENT_KEY = "sentrix-events-v1";
 const sampleProducts = [
+ {id:"demo-cereal",name:"Golden Corn Flakes",brand:"SENTRIX Sample",barcode:"8901234567890",price:125,category:"Breakfast cereal",description:"Sample corn flakes cereal for testing barcode lookup. Illustrative product information only.",image:"./assets/demo-cereal-barcode.jpg",quantity:"500 g"},
+ {id:"demo-shampoo",name:"Daily Care Shampoo",brand:"SENTRIX Sample",barcode:"8901234567807",price:189,category:"Personal care",description:"Sample shampoo bottle for testing barcode lookup. Illustrative product information only.",image:"./assets/demo-shampoo-barcode.jpg",quantity:"400 ml"},
  {id:"demo-001",name:"Classic salted potato chips",brand:"Demo Foods",barcode:"8900000000011",price:30,category:"Snacks",description:"Crispy salted potato chips. Sample catalogue item.",image:"",quantity:"52 g"},
  {id:"demo-002",name:"Whole wheat bread",brand:"Daily Bake",barcode:"8900000000028",price:45,category:"Bakery",description:"Sliced whole wheat bread. Sample catalogue item.",image:"",quantity:"400 g"},
  {id:"demo-003",name:"Orange juice",brand:"Fresh Press",barcode:"8900000000035",price:110,category:"Beverages",description:"Orange juice drink. Sample catalogue item.",image:"",quantity:"1 L"},
@@ -215,10 +217,12 @@ function localLocationMatch(question){
 }
 let assistantSpeakEnabled=true;
 let assistantRecognition=null;
+function currentAssistantLanguage(){return $("#assistantLanguage")?.value||"en"}
+function voiceLocale(){return ({en:"en-IN",hi:"hi-IN",bn:"bn-IN"})[currentAssistantLanguage()]||"en-IN"}
 function speakAssistant(text){
  if(!assistantSpeakEnabled||!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-IN";utterance.rate=1;
+ const utterance=new SpeechSynthesisUtterance(text);utterance.lang=voiceLocale();utterance.rate=1;
  window.speechSynthesis.speak(utterance);
 }
 function setupAssistantVoice(){
@@ -231,7 +235,7 @@ function setupAssistantVoice(){
   if(!assistantSpeakEnabled&&"speechSynthesis" in window)window.speechSynthesis.cancel();
  });
  if(!Recognition){mic.disabled=true;mic.title="Voice input is not supported in this browser.";state.textContent="Voice input is not supported here. You can still type your question.";return;}
- assistantRecognition=new Recognition();assistantRecognition.lang="en-IN";assistantRecognition.interimResults=false;assistantRecognition.maxAlternatives=1;
+ assistantRecognition=new Recognition();assistantRecognition.lang=voiceLocale();assistantRecognition.interimResults=false;assistantRecognition.maxAlternatives=1;
  assistantRecognition.onstart=()=>{mic.classList.add("recording");state.textContent="Listening… speak your question now."};
  assistantRecognition.onresult=event=>{
   const transcript=event.results?.[0]?.[0]?.transcript||"";
@@ -240,7 +244,8 @@ function setupAssistantVoice(){
  };
  assistantRecognition.onerror=event=>{state.textContent=event.error==="not-allowed"?"Microphone permission was blocked. Allow microphone access in your browser.":"Voice input error: "+event.error;};
  assistantRecognition.onend=()=>mic.classList.remove("recording");
- mic.addEventListener("click",()=>{try{assistantRecognition.start()}catch{state.textContent="Voice recognition is already active."}});
+ $("#assistantLanguage").addEventListener("change",()=>{if(assistantRecognition)assistantRecognition.lang=voiceLocale();if("speechSynthesis" in window)window.speechSynthesis.cancel();state.textContent="Voice language set to "+$("#assistantLanguage").selectedOptions[0].textContent+"."});
+ mic.addEventListener("click",()=>{assistantRecognition.lang=voiceLocale();try{assistantRecognition.start()}catch{state.textContent="Voice recognition is already active."}});
 }
 async function askMallAssistant(question){
  const q=String(question||"").trim();if(!q)return;
@@ -251,19 +256,20 @@ async function askMallAssistant(question){
  pending.innerHTML='<span class="message-avatar">S</span><div><small>SENTRIX ASSISTANT</small><p>Checking the third-floor directory…</p></div>';
  $("#assistantMessages").appendChild(pending);
  try{
-  const response=await fetch("/api/mall-assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+  const response=await fetch("/api/mall-assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,mode:$("#assistantMode").value,language:currentAssistantLanguage()})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"The mall assistant is unavailable. Check Vercel function logs.");
   pending.remove();const answer=data.answer||"I couldn't find that on the supplied map.";addAssistantMessage(answer);
   const located=assistantLocations.find(item=>item.name===data.location)||match;if(located)selectMallLocation(located);
-  speakAssistant(answer);$("#assistantVoiceState").textContent=data.model?"Answered using "+data.model:"Answer received.";
+  speakAssistant(answer);$("#assistantVoiceState").textContent=data.source==="sample-directory-fallback"?"Answered from the sample directory.":(data.model?"Answered using "+data.model:"Answer received.");
  }catch(error){
   pending.remove();addAssistantMessage(error.message+" You can still use the map markers and directory.");
   $("#assistantVoiceState").textContent="Request failed. Check the Vercel function logs and Adaption API key.";
  }finally{send.disabled=false;send.innerHTML='Ask <span>→</span>'}
 }
 $("#assistantForm").addEventListener("submit",event=>{event.preventDefault();askMallAssistant($("#assistantInput").value)});
-$$("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
+$("[data-ask]").forEach(button=>button.addEventListener("click",()=>askMallAssistant(button.dataset.ask)));
+$("[data-demo-barcode]").forEach(button=>button.addEventListener("click",()=>{showView("shop");$("#barcodeInput").value=button.dataset.demoBarcode;lookupBarcode(button.dataset.demoBarcode)}));
 drawMapMarkers("questMapMarkers");drawMapMarkers("assistantMapMarkers");setupAssistantVoice();
 $("#storeSearch").addEventListener("input",event=>renderStores(event.target.value));
 function renderStores(query=""){
