@@ -249,3 +249,8 @@ The shopper interface includes an AI mall guide that answers location questions 
 
 ### Shopper wayfinding and voice assistant
 The `showcase/` prototype includes an Adaption-powered mall guide with voice input and spoken replies, grounded in the supplied Quest third-floor map. See [`showcase/README.md`](showcase/README.md) for setup and browser support notes.
+
+
+### More barcode test assets
+
+Four additional SVG assets are available in `showcase/assets/`: two product-in-hand illustrations and two barcode close-ups. The sample EAN-13 values are `8901234567890` (pasta) and `8901234567807` (shampoo). These are prototype-only identifiers. The product-in-hand assets are illustrations rather than photographs.
