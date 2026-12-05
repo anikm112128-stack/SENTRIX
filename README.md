@@ -34,7 +34,7 @@ SENTRIX is a prototype for recording anonymous entrance events and exploring vis
 
 The project is still a prototype. It does not connect to real cameras, provide live traffic analytics, or identify people. The camera panels and activity chart are illustrative. The Python API can accept image uploads, but it only performs model inference when a compatible YOLO weights file is supplied.
 
-## Shopper showcase\n\nA deployable browser prototype is available in [`showcase/`](showcase/). It includes barcode scanning and sample products, an editable shopping basket, the Quest third-floor sample map, a bilingual-ready AI chat flow (English, Hindi and Bengali), browser voice input/output, and demo mall operations screens. See [`showcase/README.md`](showcase/README.md) for setup, Vercel deployment, environment variables and prototype limitations.\n\n## What currently works
+## Shopper showcase\n\nA deployable browser prototype is available in [`showcase/`](showcase/). It includes barcode scanning and sample products, an editable shopping basket, the Quest third-floor sample map, a multilingual AI chat flow (English, Hindi and Bengali), browser voice input/output, and demo mall operations screens. See [`showcase/README.md`](showcase/README.md) for setup, Vercel deployment, environment variables and prototype limitations.\n\n## What currently works
 
 - React dashboard with overview, camera-slot, and event-log screens.
 - Java API for creating, validating, and listing anonymous events.
