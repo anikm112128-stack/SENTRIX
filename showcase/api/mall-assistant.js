@@ -39,15 +39,19 @@ module.exports=async function handler(req,res){
  const apiKey=process.env.ADAPTION_API_KEY;
  if(!apiKey)return res.status(503).json({error:"ADAPTION_API_KEY is missing from Vercel Environment Variables. Add it as a Secret and redeploy."});
  const question=typeof req.body?.question==="string"?req.body.question.trim():"";
+ const mode=req.body?.mode==="general"?"general":"mall";
+ const language=["en","hi","bn"].includes(req.body?.language)?req.body.language:"en";
  if(!question||question.length>240)return res.status(400).json({error:"Enter a question of up to 240 characters."});
  const model=process.env.ADAPTION_MODEL||"glm-5.2",matched=findLocation(question);
  const systemPrompt=[
- "You are SENTRIX, a concise and friendly mall wayfinding assistant.",
- "Answer only about the supplied Quest third-floor map. This is a sample map reference, not a live directory.",
- "Use only stores and facilities in this directory. Never invent a store, floor, route, distance, entrance, opening hour or facility.",
- "If the user asks about a place not listed, say it is not identifiable on this map. Do not guess.",
- "When relevant, mention the third floor, approximate map position and nearest named landmark. Keep replies under 75 words.",
- "Directory: "+JSON.stringify(MALL_DIRECTORY)
+  "You are SENTRIX, a concise, helpful shopping and mall assistant.",
+  "Reply in the language selected by the user: "+({en:"English",hi:"Hindi",bn:"Bengali"}[language])+". Use natural everyday language and retain store names as written on signs.",
+  "The supplied Quest third-floor map is sample data. Its complete text directory is included below so you can answer map questions even though you cannot inspect the image itself.",
+  "For mall guide mode, answer wayfinding questions only from this directory. Never invent a shop, floor, route, distance, entrance, opening hour or facility.",
+  "For Ask SENTRIX mode, answer general shopping, product, basket and retail questions helpfully. Do not claim access to live prices, inventory, mall systems or current store information.",
+  "If a location is not in the directory, say that it is not listed on the supplied sample map. Keep replies concise and practical.",
+  "Directory from the Quest third-floor map: "+JSON.stringify(MALL_DIRECTORY),
+  "Mode: "+mode
  ].join("\n");
  try{
   const upstream=await fetch("https://api.prod.adaptionlabs.ai/api/v1/chat/completions",{
@@ -83,7 +87,7 @@ module.exports=async function handler(req,res){
     source="sample-directory-fallback";
     console.warn("Adaption returned no displayable text and no directory match.",{model,finishReason:payload?.choices?.[0]?.finish_reason,hasReasoning:!!message.reasoning_content});
   }
-  return res.status(200).json({answer,location:matched?.name||null,model,source});
+  return res.status(200).json({answer,location:matched?.name||null,model,source,mode,language});
  }catch(error){
   console.error("Mall assistant request failed",error?.name,error?.message);
   return res.status(502).json({error:error?.name==="TimeoutError"?"Adaption took too long to respond. Please try again.":"Could not connect to Adaption. Check the Vercel function logs."});
