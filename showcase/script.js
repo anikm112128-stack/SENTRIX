@@ -429,3 +429,126 @@ function setupScrollReveal(root=document){
  });
 }
 setupScrollReveal();
+
+
+/* Video barcode intelligence prototype.
+   The selected clip is decoded locally. BarcodeDetector reads frames while
+   the video plays; each distinct barcode is added to the shopper basket once. */
+let shoppingVideoUrl=null;
+let videoAnalysisTimer=null;
+let videoDetector=null;
+let videoAnalysisBusy=false;
+let videoDetectedCodes=new Set();
+let videoAnalysisCount=0;
+const videoInput=$("#shoppingVideo");
+const shoppingVideo=$("#shoppingVideoPreview");
+const videoResults=$("#videoScanResults");
+function updateVideoBasketTotal(){
+ const total=$("#videoBasketTotal");
+ if(total)total.textContent=money(basketTotal());
+}
+function renderVideoDetections(){
+ if(!videoResults)return;
+ if(!videoDetectedCodes.size){
+  videoResults.innerHTML='<div class="video-result-empty">No barcodes detected yet. Use a clear video with the barcode visible for a moment.</div>';
+  return;
+ }
+ const detected=[...videoDetectedCodes];
+ videoResults.innerHTML=detected.map(code=>{
+  const item=basket.find(product=>String(product.barcode)===code);
+  return '<div class="video-result-row"><span class="video-result-check">✓</span><span><b>'+escapeHtml(item?.name||"Barcode detected")+'</b><small>'+escapeHtml(code)+(item?' · '+money(item.price)+' estimate':' · Looking up product')+'</small></span><strong>'+(item?money(item.price*item.qty):'…')+'</strong></div>';
+ }).join("");
+}
+function setVideoProgress(){
+ const duration=shoppingVideo.duration||0;
+ const percent=duration?Math.min(100,Math.round(shoppingVideo.currentTime/duration*100)):0;
+ $("#videoScanPercent").textContent=percent+"%";
+ $("#videoScanProgress").style.width=percent+"%";
+}
+function finishVideoAnalysis(message){
+ if(videoAnalysisTimer)clearInterval(videoAnalysisTimer);
+ videoAnalysisTimer=null;
+ $("#analyzeShoppingVideo").disabled=false;
+ $("#stopVideoAnalysis").hidden=true;
+ $("#videoScanStatus").textContent=message;
+ updateVideoBasketTotal();
+ renderVideoDetections();
+}
+videoInput?.addEventListener("change",()=>{
+ const file=videoInput.files?.[0];if(!file)return;
+ if(!file.type.startsWith("video/")){toast("Choose a video file.");videoInput.value="";return}
+ if(shoppingVideoUrl)URL.revokeObjectURL(shoppingVideoUrl);
+ shoppingVideoUrl=URL.createObjectURL(file);
+ shoppingVideo.src=shoppingVideoUrl;
+ $("#videoPreviewWrap").hidden=false;
+ $("#videoProgressWrap").hidden=true;
+ $("#videoScanStatus").textContent="Video ready. Press Analyze video to begin.";
+ $("#videoScanPercent").textContent="0%";
+ $("#videoScanProgress").style.width="0%";
+ videoDetectedCodes=new Set();videoAnalysisCount=0;
+ videoResults.innerHTML='<div class="video-result-empty">Video loaded: '+escapeHtml(file.name)+'. Ready to scan.</div>';
+ updateVideoBasketTotal();
+});
+async function analyzeShoppingVideo(){
+ if(!shoppingVideoUrl){toast("Choose a shopping video first.");return}
+ if(!("BarcodeDetector" in window)){
+  $("#videoScanStatus").textContent="This browser does not support native barcode detection. Try the latest Chrome or Brave.";
+  $("#videoProgressWrap").hidden=false;
+  return;
+ }
+ try{
+  videoDetector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","itf"]});
+ }catch(error){
+  toast("Barcode detection is unavailable in this browser.");return;
+ }
+ if(videoAnalysisTimer)clearInterval(videoAnalysisTimer);
+ videoDetectedCodes=new Set();videoAnalysisCount=0;videoAnalysisBusy=false;
+ videoResults.innerHTML='<div class="video-result-empty">Analyzing frames. Detected products will appear here.</div>';
+ $("#videoProgressWrap").hidden=false;
+ $("#videoScanStatus").textContent="Analyzing video frames…";
+ $("#videoScanPercent").textContent="0%";
+ $("#videoScanProgress").style.width="0%";
+ $("#analyzeShoppingVideo").disabled=true;
+ $("#stopVideoAnalysis").hidden=false;
+ shoppingVideo.currentTime=0;
+ try{await shoppingVideo.play()}catch(error){
+  finishVideoAnalysis("Press play on the video, then choose Analyze video again.");return;
+ }
+ videoAnalysisTimer=setInterval(async()=>{
+  if(videoAnalysisBusy||shoppingVideo.paused||shoppingVideo.ended)return;
+  videoAnalysisBusy=true;
+  try{
+   const codes=await videoDetector.detect(shoppingVideo);
+   for(const result of codes){
+    const code=String(result.rawValue||"").replace(/\D/g,"");
+    if(code.length<8||code.length>14||videoDetectedCodes.has(code))continue;
+    videoDetectedCodes.add(code);
+    videoAnalysisCount++;
+    $("#videoScanStatus").textContent="Barcode "+code+" detected. Looking up product…";
+    renderVideoDetections();
+    await lookupBarcode(code);
+    renderVideoDetections();
+    updateVideoBasketTotal();
+   }
+   setVideoProgress();
+   if(!codes.length)$("#videoScanStatus").textContent="Scanning frames… "+videoDetectedCodes.size+" unique barcode(s) found.";
+  }catch(error){
+   $("#videoScanStatus").textContent="Could not read this frame. Continuing…";
+  }finally{videoAnalysisBusy=false}
+ },500);
+}
+function stopShoppingVideoAnalysis(){
+ if(videoAnalysisTimer)finishVideoAnalysis(videoDetectedCodes.size
+  ?videoDetectedCodes.size+" unique barcode(s) detected. Basket total updated."
+  :"Analysis stopped. No barcodes were detected.");
+ shoppingVideo.pause();
+}
+$("#analyzeShoppingVideo")?.addEventListener("click",analyzeShoppingVideo);
+$("#stopVideoAnalysis")?.addEventListener("click",stopShoppingVideoAnalysis);
+shoppingVideo?.addEventListener("ended",()=>{
+ if(videoAnalysisTimer)finishVideoAnalysis(videoDetectedCodes.size
+  ? "Finished. "+videoDetectedCodes.size+" unique barcode(s) detected and added to your basket."
+  :"Finished. No barcodes were detected. Try a clearer video with barcodes facing the camera.");
+});
+shoppingVideo?.addEventListener("timeupdate",()=>{if(videoAnalysisTimer)setVideoProgress()});
+$("#videoBasketTotal")&&( $("#videoBasketTotal").textContent=money(basketTotal()) );
