@@ -474,19 +474,36 @@ function finishVideoAnalysis(message){
  updateVideoBasketTotal();
  renderVideoDetections();
 }
+const videoPickerButton=$("#chooseShoppingVideo");
+const videoUploadTrigger=$("#videoUploadTrigger");
+videoPickerButton?.addEventListener("click",()=>videoInput?.click());
+videoUploadTrigger?.addEventListener("keydown",event=>{
+ if(event.key==="Enter"||event.key===" "){event.preventDefault();videoInput?.click()}
+});
 videoInput?.addEventListener("change",()=>{
  const file=videoInput.files?.[0];if(!file)return;
- if(!file.type.startsWith("video/")){toast("Choose a video file.");videoInput.value="";return}
+ const looksLikeVideo=file.type.startsWith("video/")||/\\.(mp4|webm|mov|m4v)$/i.test(file.name);
+ if(!looksLikeVideo){toast("Choose an MP4, WebM or MOV video.");videoInput.value="";return}
  if(shoppingVideoUrl)URL.revokeObjectURL(shoppingVideoUrl);
  shoppingVideoUrl=URL.createObjectURL(file);
+ shoppingVideo.pause();
  shoppingVideo.src=shoppingVideoUrl;
+ shoppingVideo.load();
  $("#videoPreviewWrap").hidden=false;
  $("#videoProgressWrap").hidden=true;
- $("#videoScanStatus").textContent="Video ready. Press Analyze video to begin.";
+ $("#videoScanStatus").textContent="Loading video preview…";
  $("#videoScanPercent").textContent="0%";
  $("#videoScanProgress").style.width="0%";
  videoDetectedCodes=new Set();videoAnalysisCount=0;
- videoResults.innerHTML='<div class="video-result-empty">Video loaded: '+escapeHtml(file.name)+'. Ready to scan.</div>';
+ videoResults.innerHTML='<div class="video-result-empty">Video selected: '+escapeHtml(file.name)+'. Loading preview…</div>';
+ shoppingVideo.onloadedmetadata=()=>{
+  $("#videoScanStatus").textContent="Video ready ("+Math.round(shoppingVideo.duration)+" seconds). Press Analyze video to begin.";
+  videoResults.innerHTML='<div class="video-result-empty">Video loaded successfully. Press Analyze video to scan its frames.</div>';
+ };
+ shoppingVideo.onerror=()=>{
+  $("#videoScanStatus").textContent="This video format could not be previewed. Try an MP4 encoded with H.264.";
+  videoResults.innerHTML='<div class="video-result-empty">The file was selected, but this browser cannot decode its video format. Convert it to MP4 (H.264) and try again.</div>';
+ };
  updateVideoBasketTotal();
 });
 async function analyzeShoppingVideo(){
