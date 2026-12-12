@@ -64,7 +64,7 @@
 </article>
 <article class="surface video-scan-card">
  <div class="surface-heading"><div><span class="mini-kicker">SENTRIX VIDEO INTELLIGENCE</span><h2>Scan an entire shopping video</h2><p>Upload a walk-through video. SENTRIX checks frames for product barcodes and adds each unique item to your basket.</p></div><span class="scanner-symbol">▶</span></div>
- <label class="video-upload-zone" for="shoppingVideo"><span class="video-upload-icon">↑</span><b>Choose a shopping video</b><small>MP4, WebM or MOV · Processed locally in your browser</small><input id="shoppingVideo" type="file" accept="video/*" hidden></label>
+ <div class="video-upload-zone" id="videoUploadTrigger" role="button" tabindex="0" aria-label="Choose a shopping video"><span class="video-upload-icon">↑</span><b>Choose a shopping video</b><small>MP4, WebM or MOV · Processed locally in your browser</small><button class="action-secondary" id="chooseShoppingVideo" type="button">Browse videos</button><input id="shoppingVideo" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" hidden></div>
  <div class="video-preview-wrap" id="videoPreviewWrap" hidden><video id="shoppingVideoPreview" controls playsinline></video><div class="video-scan-actions"><button class="action-primary" id="analyzeShoppingVideo" type="button">▶ Analyze video</button><button class="action-secondary" id="stopVideoAnalysis" type="button" hidden>Stop analysis</button></div></div>
  <div class="video-progress" id="videoProgressWrap" hidden><div class="video-progress-top"><span id="videoScanStatus" role="status">Ready to analyze</span><b id="videoScanPercent">0%</b></div><div class="video-progress-track"><span id="videoScanProgress"></span></div></div>
  <div class="video-results" id="videoScanResults"><div class="video-result-empty">Your detected products will appear here. Each barcode is counted once per video.</div></div>
@@ -135,5 +135,5 @@
 </div>
 <div class="modal-backdrop" id="productModal" hidden><section class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeProductModal" aria-label="Close">×</button><div id="productModalBody"></div></section></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="./script.js?v=20261206-voice-restore-2"></script>
+<script src="./script.js?v=20261212-video-upload-fix-1"></script>
 </body></html>
