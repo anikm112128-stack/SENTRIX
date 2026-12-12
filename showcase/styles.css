@@ -755,3 +755,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .video-result-row{grid-template-columns:25px minmax(0,1fr)}
  .video-result-row>strong{grid-column:2}
 }
+
+/* Respect the HTML hidden attribute even when components use display:grid/flex. */
+[hidden]{display:none!important}
+.video-upload-zone{position:relative}
+.video-upload-zone:focus-visible{outline:3px solid #a9573c55;outline-offset:3px}
+.video-upload-zone .action-secondary{margin-top:4px}
